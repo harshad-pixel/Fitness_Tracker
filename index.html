@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Make the page scale correctly on mobile -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workout Tracker</title>
+
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2rem 1rem;
+    }
+
+    /* ── Card wrapper ── */
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 420px; /* comfortable on desktop, full-width on small phones */
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: #2d3748;
+    }
+
+    /* ── Form layout: stack fields vertically ── */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    input {
+      padding: 0.65rem 0.75rem;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+      /* Full width so it's easy to tap on mobile */
+      width: 100%;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #4299e1;
+      box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+    }
+
+    /* ── Add button ── */
+    .btn-add {
+      width: 100%;
+      padding: 0.8rem;
+      background: #4299e1;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      /* Large tap target for mobile */
+      min-height: 48px;
+    }
+
+    .btn-add:hover,
+    .btn-add:focus {
+      background: #3182ce;
+      outline: none;
+    }
+
+    .btn-add:active {
+      background: #2b6cb0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Workout Tracker</h1>
+
+    <!-- Log-a-set form -->
+    <form id="workoutForm">
+
+      <!-- Exercise name -->
+      <div class="form-group">
+        <label for="exerciseName">Exercise Name</label>
+        <input
+          type="text"
+          id="exerciseName"
+          name="exerciseName"
+          placeholder="e.g. Bench Press, Legs Extension, etc."
+          required
+        />
+      </div>
+
+      <!-- Reps per set -->
+      <div class="form-group">
+        <label for="reps">Reps</label>
+        <input
+          type="number"
+          id="reps"
+          name="reps"
+          placeholder="e.g. 10"
+          min="1"
+          required
+        />
+      </div>
+
+      <!-- Weight in kilograms -->
+      <div class="form-group">
+        <label for="weight">Weight (kg)</label>
+        <input
+          type="number"
+          id="weight"
+          name="weight"
+          placeholder="e.g. 60"
+          min="0"
+          step="0.5"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-add">Add</button>
+    </form>
+  </div>
+
+  <script>
+    // The localStorage key that holds all entries
+    const STORAGE_KEY = 'workoutEntries';
+
+    // Returns today's date as YYYY-MM-DD (local time)
+    function todayISO() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm   = String(d.getMonth() + 1).padStart(2, '0');
+      const dd   = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Loads the saved entries array from localStorage.
+    // Returns an empty array if nothing is stored yet.
+    function loadEntries() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }
+
+    // Saves the entries array back to localStorage as JSON.
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    // ── Form submission ──
+    const form = document.getElementById('workoutForm');
+
+    form.addEventListener('submit', function (event) {
+      // Prevent the default page reload
+      event.preventDefault();
+
+      // Build a new entry object
+      const entry = {
+        id:       Date.now(),                                      // unique numeric id
+        date:     todayISO(),                                      // e.g. "2026-12-16"
+        exercise: document.getElementById('exerciseName').value.trim(),
+        reps:     Number(document.getElementById('reps').value),
+        weight:   Number(document.getElementById('weight').value)
+      };
+
+      // Load existing entries, append the new one, then save
+      const entries = loadEntries();
+      entries.push(entry);
+      saveEntries(entries);
+
+      console.log('Saved entry:', entry, '| Total stored:', entries.length);
+
+      // Reset the form so the user can log another set
+      form.reset();
+      document.getElementById('exerciseName').focus();
+    });
+  </script>
+
+</body>
+</html>
