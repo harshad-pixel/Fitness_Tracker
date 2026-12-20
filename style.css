@@ -218,3 +218,58 @@ hr {
   border-top: 1px solid #e2e8f0;
   margin: 2rem 0;
 }
+
+/* -- Auth screen -- */
+
+/* Extra top-padding so the login card feels centred vertically */
+.auth-card {
+  margin-top: 4rem;
+}
+
+/* Secondary auth button (Sign up) — same size as btn-save but neutral */
+.btn-auth-secondary {
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 1.5px solid #cbd5e0;
+  border-radius: 8px;
+  cursor: pointer;
+  min-height: 48px;
+  background: #fff;
+  color: #4a5568;
+  margin-top: 0.5rem;
+  transition: background 0.2s;
+}
+
+.btn-auth-secondary:hover { background: #edf2f7; }
+
+/* -- App header (email + Log out) -- */
+.auth-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  gap: 0.5rem;
+}
+
+.user-email {
+  font-size: 0.8rem;
+  color: #718096;
+  word-break: break-all;
+}
+
+.btn-logout {
+  flex-shrink: 0;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1.5px solid #cbd5e0;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #fff;
+  color: #4a5568;
+  transition: background 0.2s;
+}
+
+.btn-logout:hover { background: #edf2f7; }

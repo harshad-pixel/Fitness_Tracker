@@ -1,3 +1,160 @@
+// =============================================================
+// -- Supabase setup --
+// =============================================================
+
+const SUPABASE_URL = 'https://ntxqwojhsaxubquhdfzi.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_hc960vuEjjelT7Dpef4YIw_UeCeP1QM';
+
+// supabase-js v2 UMD build exposes the factory on window.supabase.
+// We name our client supabaseClient to avoid colliding with that global.
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// -- Auth helpers --
+
+// Show the login screen, hide the app
+function showLoginScreen() {
+  document.getElementById('loginScreen').style.display = 'block';
+  document.getElementById('appScreen').style.display   = 'none';
+  // Clear the password field each time (email can stay for convenience)
+  document.getElementById('authPassword').value = '';
+  hideAuthMsg();
+}
+
+// Hide the login screen, show the app, display the user's email
+function showAppScreen(user) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display   = 'block';
+  document.getElementById('userEmail').textContent     = user.email;
+}
+
+// Show a message (error or info) in the auth form
+function showAuthMsg(msg, isError) {
+  var el = document.getElementById('authMsg');
+  el.textContent   = msg;
+  el.style.display = 'block';
+  // Reuse .error-msg colour for errors; softer colour for info
+  el.style.color   = isError ? '#c53030' : '#2b6cb0';
+}
+
+function hideAuthMsg() {
+  var el = document.getElementById('authMsg');
+  el.textContent   = '';
+  el.style.display = 'none';
+}
+
+// Map raw Supabase error messages to something friendlier
+function friendlyAuthError(message) {
+  if (!message) { return 'Something went wrong. Please try again.'; }
+  var m = message.toLowerCase();
+  if (m.includes('invalid login credentials') || m.includes('invalid credentials')) {
+    return 'Incorrect email or password.';
+  }
+  if (m.includes('email not confirmed')) {
+    return 'Please confirm your email address before logging in.';
+  }
+  if (m.includes('user already registered') || m.includes('already been registered')) {
+    return 'An account with that email already exists.';
+  }
+  if (m.includes('password should be at least') || m.includes('weak password')) {
+    return 'Password must be at least 6 characters.';
+  }
+  if (m.includes('unable to validate email address')) {
+    return 'Please enter a valid email address.';
+  }
+  // Fall back to the raw message if we don't recognise it
+  return message;
+}
+
+// -- Auth event handlers --
+
+document.getElementById('loginBtn').addEventListener('click', async function () {
+  var email    = document.getElementById('authEmail').value.trim();
+  var password = document.getElementById('authPassword').value;
+
+  if (!email || !password) {
+    showAuthMsg('Please enter your email and password.', true);
+    return;
+  }
+
+  hideAuthMsg();
+  this.disabled    = true;
+  this.textContent = 'Logging in…';
+
+  var result = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+
+  this.disabled    = false;
+  this.textContent = 'Log in';
+
+  if (result.error) {
+    showAuthMsg(friendlyAuthError(result.error.message), true);
+  }
+  // On success, onAuthStateChange fires and calls showAppScreen()
+});
+
+document.getElementById('signupBtn').addEventListener('click', async function () {
+  var email    = document.getElementById('authEmail').value.trim();
+  var password = document.getElementById('authPassword').value;
+
+  if (!email || !password) {
+    showAuthMsg('Please enter your email and password.', true);
+    return;
+  }
+
+  hideAuthMsg();
+  this.disabled    = true;
+  this.textContent = 'Signing up…';
+
+  var result = await supabaseClient.auth.signUp({ email: email, password: password });
+
+  this.disabled    = false;
+  this.textContent = 'Sign up';
+
+  if (result.error) {
+    showAuthMsg(friendlyAuthError(result.error.message), true);
+    return;
+  }
+
+  // Supabase may require email confirmation before the session is active.
+  // If there is no session yet, tell the user to check their inbox.
+  if (!result.data.session) {
+    showAuthMsg('Account created! Check your email to confirm your address.', false);
+  }
+  // If email confirmation is disabled, onAuthStateChange fires immediately.
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async function () {
+  await supabaseClient.auth.signOut();
+  // onAuthStateChange fires and calls showLoginScreen()
+});
+
+// -- Auth state listener --
+// This is the single place that switches screens.
+// It fires once on page load with the existing session (or null),
+// and again whenever the user signs in or out.
+supabaseClient.auth.onAuthStateChange(function (event, session) {
+  if (session && session.user) {
+    showAppScreen(session.user);
+  } else {
+    showLoginScreen();
+  }
+});
+
+// -- Init: check for an existing session on page load --
+// onAuthStateChange already fires on load, but getSession() ensures
+// we apply the right screen even before that callback runs.
+(async function () {
+  var result = await supabaseClient.auth.getSession();
+  if (result.data.session && result.data.session.user) {
+    showAppScreen(result.data.session.user);
+  } else {
+    showLoginScreen();
+  }
+})();
+
+// =============================================================
+// -- Workout app (unchanged below this line) --
+// =============================================================
+
 // -- Constants --
 const STORAGE_KEY = 'workoutEntries';
 const UNIT_KEY    = 'workoutUnit';
