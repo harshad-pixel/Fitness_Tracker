@@ -2,429 +2,86 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <!-- Make the page scale correctly on mobile -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Workout Tracker</title>
-
-  <style>
-    /* -- Reset & base -- */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: system-ui, sans-serif;
-      background: #f0f4f8;
-      color: #1a202c;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 2rem 1rem;
-    }
-
-    /* -- Card wrapper -- */
-    .card {
-      background: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-      padding: 2rem 1.5rem;
-      width: 100%;
-      max-width: 420px; /* comfortable on desktop, full-width on small phones */
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-bottom: 1.5rem;
-      color: #2d3748;
-    }
-
-    /* -- Form layout: stack fields vertically -- */
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      margin-bottom: 1.2rem;
-    }
-
-    label {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #4a5568;
-    }
-
-    input {
-      padding: 0.65rem 0.75rem;
-      border: 1.5px solid #cbd5e0;
-      border-radius: 8px;
-      font-size: 1rem;
-      transition: border-color 0.2s;
-      /* Full width so it's easy to tap on mobile */
-      width: 100%;
-    }
-
-    input:focus {
-      outline: none;
-      border-color: #4299e1;
-      box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
-    }
-
-    /* -- Add button -- */
-    .btn-add {
-      width: 100%;
-      padding: 0.8rem;
-      background: #4299e1;
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.2s;
-      /* Large tap target for mobile */
-      min-height: 48px;
-    }
-
-    .btn-add:hover,
-    .btn-add:focus {
-      background: #3182ce;
-      outline: none;
-    }
-
-    .btn-add:active {
-      background: #2b6cb0;
-    }
-
-    /* -- Logged sets list -- */
-    .list-section {
-      margin-top: 2rem;
-    }
-
-    .list-section h2 {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #2d3748;
-      margin-bottom: 0.75rem;
-    }
-
-    /* "No sets yet" placeholder */
-    .empty-msg {
-      font-size: 0.9rem;
-      color: #a0aec0;
-      text-align: center;
-      padding: 1rem 0;
-    }
-
-    /* The list itself */
-    #entryList {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    /* Each row */
-    #entryList li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f7fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 0.6rem 0.75rem;
-      font-size: 0.9rem;
-    }
-
-    /* Exercise name on the left */
-    .entry-name {
-      font-weight: 600;
-      color: #2d3748;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 55%;
-    }
-
-    /* Reps and weight on the right */
-    .entry-meta {
-      color: #718096;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* -- Row action buttons (Edit / Delete) -- */
-    .row-actions {
-      display: flex;
-      gap: 0.4rem;
-      flex-shrink: 0;
-      margin-left: 0.5rem;
-    }
-
-    .btn-edit,
-    .btn-delete {
-      padding: 0.25rem 0.55rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .btn-edit {
-      background: #ebf8ff;
-      color: #2b6cb0;
-    }
-
-    .btn-edit:hover { background: #bee3f8; }
-
-    .btn-delete {
-      background: #fff5f5;
-      color: #c53030;
-    }
-
-    .btn-delete:hover { background: #fed7d7; }
-
-    /* -- Cancel button (shown only in edit mode) -- */
-    .btn-cancel {
-      width: 100%;
-      padding: 0.8rem;
-      background: #edf2f7;
-      color: #4a5568;
-      font-size: 1rem;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      min-height: 48px;
-      margin-top: 0.5rem;
-      display: none; /* hidden by default */
-    }
-
-    .btn-cancel:hover { background: #e2e8f0; }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <div class="card">
-    <h1>Workout Tracker</h1>
+<div class="card">
+  <h1>Workout Tracker</h1>
 
-    <!-- Log-a-set form -->
-    <form id="workoutForm">
+  <!-- Entry form -->
+  <form id="workoutForm" novalidate>
 
-      <!-- Exercise name -->
-      <div class="form-group">
-        <label for="exerciseName">Exercise Name</label>
-        <input
-          type="text"
-          id="exerciseName"
-          name="exerciseName"
-          placeholder="e.g. Bench Press, Legs Extension, etc."
-          required
-        />
-      </div>
+    <!-- 1. Category -->
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category">
+        <option value="">Select category</option>
+        <option value="Chest">Chest</option>
+        <option value="Back">Back</option>
+        <option value="Legs">Legs</option>
+        <option value="Shoulders">Shoulders</option>
+        <option value="Arms">Arms</option>
+        <option value="Core">Core</option>
+        <option value="Cardio">Cardio</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
 
-      <!-- Reps per set -->
-      <div class="form-group">
-        <label for="reps">Reps</label>
-        <input
-          type="number"
-          id="reps"
-          name="reps"
-          placeholder="e.g. 10"
-          min="1"
-          required
-        />
-      </div>
+    <!-- 2. Exercise name -->
+    <div class="form-group">
+      <label for="exerciseName">Exercise</label>
+      <input
+        type="text"
+        id="exerciseName"
+        placeholder="e.g. Bench Press"
+      />
+    </div>
 
-      <!-- Weight in kilograms -->
-      <div class="form-group">
-        <label for="weight">Weight (kg)</label>
-        <input
-          type="number"
-          id="weight"
-          name="weight"
-          placeholder="e.g. 60"
-          min="0"
-          step="0.5"
-          required
-        />
-      </div>
+    <!-- 3. Unit (kg / lbs) — default from localStorage -->
+    <div class="form-group">
+      <label for="unit">Unit</label>
+      <select id="unit">
+        <option value="kg">kg</option>
+        <option value="lbs">lbs</option>
+      </select>
+    </div>
 
-      <button type="submit" class="btn-add" id="submitBtn">Add</button>
-      <!-- Shown only in edit mode; returns form to Add mode without saving -->
-      <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
-    </form>
+    <!-- 4. Number of sets — changing this regenerates the set rows below -->
+    <div class="form-group">
+      <label for="numSets">Sets</label>
+      <input
+        type="number"
+        id="numSets"
+        value="1"
+        min="1"
+        max="20"
+      />
+    </div>
 
-    <!-- Logged sets appear here -->
-    <section class="list-section">
-      <h2>Logged Sets</h2>
-      <ul id="entryList"></ul>
-    </section>
-  </div>
+    <!-- Dynamic per-set rows (reps + weight) are injected here -->
+    <div id="setsContainer"></div>
 
-  <script>
-    // The localStorage key that holds all entries
-    const STORAGE_KEY = 'workoutEntries';
+    <!-- Validation message -->
+    <p class="error-msg" id="errorMsg"></p>
 
-    // Tracks which entry is being edited (null = Add mode)
-    let editingId = null;
+    <button type="submit" class="btn-save" id="submitBtn">Save</button>
+    <!-- Shown only in edit mode -->
+    <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
 
-    // Returns today's date as YYYY-MM-DD (local time)
-    function todayISO() {
-      const d    = new Date();
-      const yyyy = d.getFullYear();
-      const mm   = String(d.getMonth() + 1).padStart(2, '0');
-      const dd   = String(d.getDate()).padStart(2, '0');
-      return yyyy + '-' + mm + '-' + dd;
-    }
+  </form>
 
-    // Loads the saved entries array from localStorage.
-    // Returns an empty array if nothing is stored yet.
-    function loadEntries() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    }
+  <hr />
 
-    // Saves the entries array back to localStorage as JSON.
-    function saveEntries(entries) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-    }
+  <!-- Logged entries -->
+  <section class="list-section">
+    <h2>Logged Workouts</h2>
+    <div id="entryList"></div>
+  </section>
+</div>
 
-    // Rebuilds the <ul> from whatever is currently in localStorage.
-    // Each row gets Edit and Delete buttons.
-    function renderList() {
-      const list    = document.getElementById('entryList');
-      const entries = loadEntries();
-
-      // Clear current rows
-      list.innerHTML = '';
-
-      if (entries.length === 0) {
-        list.innerHTML = '<li class="empty-msg">No sets yet</li>';
-        return;
-      }
-
-      // Reverse a copy so the newest entry appears at the top
-      entries.slice().reverse().forEach(function (entry) {
-        const li = document.createElement('li');
-
-        const name       = document.createElement('span');
-        name.className   = 'entry-name';
-        name.textContent = entry.exercise;
-
-        const meta       = document.createElement('span');
-        meta.className   = 'entry-meta';
-        meta.textContent = entry.reps + ' reps · ' + entry.weight + ' kg';
-
-        // -- Action buttons --
-        const actions = document.createElement('div');
-        actions.className = 'row-actions';
-
-        const editBtn       = document.createElement('button');
-        editBtn.type        = 'button';
-        editBtn.className   = 'btn-edit';
-        editBtn.textContent = 'Edit';
-        editBtn.addEventListener('click', function () { startEdit(entry.id); });
-
-        const deleteBtn       = document.createElement('button');
-        deleteBtn.type        = 'button';
-        deleteBtn.className   = 'btn-delete';
-        deleteBtn.textContent = 'Delete';
-        deleteBtn.addEventListener('click', function () { deleteEntry(entry.id); });
-
-        actions.appendChild(editBtn);
-        actions.appendChild(deleteBtn);
-
-        li.appendChild(name);
-        li.appendChild(meta);
-        li.appendChild(actions);
-        list.appendChild(li);
-      });
-    }
-
-    // Removes the entry with the given id, saves, and re-renders.
-    function deleteEntry(id) {
-      const entries = loadEntries().filter(function (e) { return e.id !== id; });
-      saveEntries(entries);
-      renderList();
-
-      // If the deleted entry was being edited, cancel edit mode too
-      if (editingId === id) { cancelEdit(); }
-    }
-
-    // Fills the form with the entry's data and switches to edit mode.
-    function startEdit(id) {
-      const entry = loadEntries().find(function (e) { return e.id === id; });
-      if (!entry) { return; }
-
-      editingId = id;
-
-      // Populate fields
-      document.getElementById('exerciseName').value = entry.exercise;
-      document.getElementById('reps').value         = entry.reps;
-      document.getElementById('weight').value       = entry.weight;
-
-      // Switch button labels
-      document.getElementById('submitBtn').textContent = 'Update';
-      document.getElementById('cancelBtn').style.display = 'block';
-
-      document.getElementById('exerciseName').focus();
-    }
-
-    // Resets the form to Add mode without saving anything.
-    function cancelEdit() {
-      editingId = null;
-      form.reset();
-      document.getElementById('submitBtn').textContent    = 'Add';
-      document.getElementById('cancelBtn').style.display = 'none';
-    }
-
-    // -- Form submission --
-    const form = document.getElementById('workoutForm');
-
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-
-      const entries = loadEntries();
-
-      if (editingId !== null) {
-        // -- Update mode: find the entry and overwrite its fields --
-        const index = entries.findIndex(function (e) { return e.id === editingId; });
-        if (index !== -1) {
-          // Keep original id and date; only update the editable fields
-          entries[index].exercise = document.getElementById('exerciseName').value.trim();
-          entries[index].reps     = Number(document.getElementById('reps').value);
-          entries[index].weight   = Number(document.getElementById('weight').value);
-        }
-        saveEntries(entries);
-        cancelEdit(); // return to Add mode
-      } else {
-        // -- Add mode: create a new entry and append it --
-        const entry = {
-          id:       Date.now(),
-          date:     todayISO(),
-          exercise: document.getElementById('exerciseName').value.trim(),
-          reps:     Number(document.getElementById('reps').value),
-          weight:   Number(document.getElementById('weight').value)
-        };
-        entries.push(entry);
-        saveEntries(entries);
-        form.reset();
-        document.getElementById('exerciseName').focus();
-      }
-
-      renderList();
-    });
-
-    // Cancel button: exit edit mode without saving
-    document.getElementById('cancelBtn').addEventListener('click', cancelEdit);
-
-    // Populate the list as soon as the page loads
-    renderList();
-  </script>
-
+<script src="app.js"></script>
 </body>
 </html>
