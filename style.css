@@ -1,4 +1,6 @@
-/* -- Reset & base -- */
+/* =============================================================
+   Reset & base
+   ============================================================= */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -9,6 +11,19 @@ body {
   font-family: system-ui, sans-serif;
   background: #f0f4f8;
   color: #1a202c;
+  min-height: 100vh;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* =============================================================
+   Login screen
+   Centred card, unchanged from before
+   ============================================================= */
+.login-wrap {
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -25,10 +40,196 @@ body {
   max-width: 480px;
 }
 
-h1 {
-  font-size: 1.5rem;
+.auth-card {
+  margin-top: 4rem;
+}
+
+/* =============================================================
+   App shell — top bar + sidebar + main
+   ============================================================= */
+
+/* -- Top bar -- */
+#topBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5rem;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  z-index: 100;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.app-name {
+  font-size: 1rem;
   font-weight: 700;
-  margin-bottom: 1.5rem;
+  color: #2d3748;
+  white-space: nowrap;
+}
+
+.topbar-nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.topbar-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #4a5568;
+  transition: color 0.15s;
+}
+
+.topbar-link:hover { color: #2b6cb0; }
+
+/* Profile button + dropdown */
+.topbar-profile {
+  position: relative;
+}
+
+.btn-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1.5px solid #cbd5e0;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #fff;
+  color: #4a5568;
+  transition: background 0.15s;
+}
+
+.btn-profile:hover { background: #edf2f7; }
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  padding: 0.75rem 1rem;
+  min-width: 14rem;
+  z-index: 200;
+}
+
+.dropdown-email {
+  display: block;
+  font-size: 0.8rem;
+  color: #718096;
+  word-break: break-all;
+  margin-bottom: 0.5rem;
+}
+
+.dropdown-divider {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 0.5rem 0;
+}
+
+/* -- Page body: sidebar + main sit below the top bar -- */
+#pageBody {
+  display: flex;
+  /* Push content below the fixed top bar */
+  padding-top: 3.5rem;
+  min-height: 100vh;
+}
+
+/* -- Sidebar -- */
+#sidebar {
+  position: fixed;
+  top: 3.5rem;          /* flush under the top bar */
+  left: 0;
+  bottom: 0;
+  width: 13rem;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 0;
+  z-index: 90;
+  overflow-y: auto;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 0.65rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #4a5568;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sidebar-link:hover {
+  background: #edf2f7;
+  color: #2b6cb0;
+}
+
+/* Active page highlight */
+.sidebar-link.active {
+  background: #ebf8ff;
+  color: #2b6cb0;
+  font-weight: 700;
+  border-right: 3px solid #4299e1;
+}
+
+/* -- Main content -- */
+#mainContent {
+  margin-left: 13rem;   /* matches sidebar width */
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem 2.5rem;
+  min-height: calc(100vh - 3.5rem);
+}
+
+/* =============================================================
+   Page sections
+   ============================================================= */
+.page { display: block; }
+.page[hidden] { display: none; }
+
+/* Coming-soon placeholder text */
+.coming-soon {
+  font-size: 0.95rem;
+  color: #a0aec0;
+  margin-top: 0.75rem;
+}
+
+/* =============================================================
+   Log workout page — two-column layout
+   ============================================================= */
+.log-layout {
+  display: grid;
+  /* Form column is fixed-ish, today column takes remaining space */
+  grid-template-columns: minmax(18rem, 26rem) 1fr;
+  gap: 2.5rem;
+  align-items: flex-start;
+}
+
+.log-form-col h1,
+.log-today-col h2 {
+  margin-bottom: 1.25rem;
+}
+
+/* =============================================================
+   Typography
+   ============================================================= */
+h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
   color: #2d3748;
 }
 
@@ -36,10 +237,11 @@ h2 {
   font-size: 1rem;
   font-weight: 700;
   color: #2d3748;
-  margin-bottom: 0.75rem;
 }
 
-/* -- Form groups -- */
+/* =============================================================
+   Form groups
+   ============================================================= */
 .form-group {
   display: flex;
   flex-direction: column;
@@ -72,7 +274,9 @@ select:focus {
   box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
 }
 
-/* -- Sets table -- */
+/* =============================================================
+   Sets table
+   ============================================================= */
 #setsContainer {
   margin-bottom: 1.2rem;
 }
@@ -92,7 +296,9 @@ select:focus {
   text-align: center;
 }
 
-/* -- Buttons -- */
+/* =============================================================
+   Buttons
+   ============================================================= */
 .btn-save,
 .btn-cancel {
   width: 100%;
@@ -124,7 +330,43 @@ select:focus {
 
 .btn-cancel:hover { background: #e2e8f0; }
 
-/* -- Validation error -- */
+/* Secondary auth button (Sign up) */
+.btn-auth-secondary {
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 1.5px solid #cbd5e0;
+  border-radius: 8px;
+  cursor: pointer;
+  min-height: 48px;
+  background: #fff;
+  color: #4a5568;
+  margin-top: 0.5rem;
+  transition: background 0.2s;
+}
+
+.btn-auth-secondary:hover { background: #edf2f7; }
+
+.btn-logout {
+  width: 100%;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1.5px solid #cbd5e0;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #fff;
+  color: #4a5568;
+  transition: background 0.2s;
+  text-align: left;
+}
+
+.btn-logout:hover { background: #edf2f7; }
+
+/* =============================================================
+   Validation error
+   ============================================================= */
 .error-msg {
   font-size: 0.85rem;
   color: #c53030;
@@ -132,11 +374,9 @@ select:focus {
   display: none;
 }
 
-/* -- List section -- */
-.list-section {
-  margin-top: 2rem;
-}
-
+/* =============================================================
+   Entry list (History / Today)
+   ============================================================= */
 .date-group {
   margin-bottom: 1.5rem;
 }
@@ -151,7 +391,7 @@ select:focus {
 }
 
 .entry-card {
-  background: #f7fafc;
+  background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 0.75rem;
@@ -208,68 +448,5 @@ select:focus {
 .empty-msg {
   font-size: 0.9rem;
   color: #a0aec0;
-  text-align: center;
   padding: 1rem 0;
 }
-
-/* -- Divider between form and list -- */
-hr {
-  border: none;
-  border-top: 1px solid #e2e8f0;
-  margin: 2rem 0;
-}
-
-/* -- Auth screen -- */
-
-/* Extra top-padding so the login card feels centred vertically */
-.auth-card {
-  margin-top: 4rem;
-}
-
-/* Secondary auth button (Sign up) — same size as btn-save but neutral */
-.btn-auth-secondary {
-  width: 100%;
-  padding: 0.8rem;
-  font-size: 1rem;
-  font-weight: 600;
-  border: 1.5px solid #cbd5e0;
-  border-radius: 8px;
-  cursor: pointer;
-  min-height: 48px;
-  background: #fff;
-  color: #4a5568;
-  margin-top: 0.5rem;
-  transition: background 0.2s;
-}
-
-.btn-auth-secondary:hover { background: #edf2f7; }
-
-/* -- App header (email + Log out) -- */
-.auth-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.25rem;
-  gap: 0.5rem;
-}
-
-.user-email {
-  font-size: 0.8rem;
-  color: #718096;
-  word-break: break-all;
-}
-
-.btn-logout {
-  flex-shrink: 0;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  border: 1.5px solid #cbd5e0;
-  border-radius: 6px;
-  cursor: pointer;
-  background: #fff;
-  color: #4a5568;
-  transition: background 0.2s;
-}
-
-.btn-logout:hover { background: #edf2f7; }

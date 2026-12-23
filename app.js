@@ -19,7 +19,9 @@ function showLoginScreen() {
   document.getElementById('authPassword').value = '';
   hideAuthMsg();
   // Clear the entry list so stale data isn't visible after logout
-  document.getElementById('entryList').innerHTML = '';
+  document.getElementById('entryList').innerHTML    = '';
+  document.getElementById('entryListToday').innerHTML = '';
+  document.getElementById('todayInLog').innerHTML   = '';
 }
 
 // Hide the login screen, show the app, display the user's email, load entries
@@ -27,6 +29,8 @@ function showAppScreen(user) {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appScreen').style.display   = 'block';
   document.getElementById('userEmail').textContent     = user.email;
+  // Navigate to the hash in the URL, or default to #log
+  navigateTo(location.hash.replace('#', '') || 'log');
   // Load entries from Supabase now that we have a session
   loadAndRender();
 }
@@ -154,6 +158,68 @@ supabaseClient.auth.onAuthStateChange(function (event, session) {
     showLoginScreen();
   }
 })();
+
+// =============================================================
+// -- Navigation --
+// =============================================================
+
+// Valid page keys and the matching section IDs in the HTML
+var PAGE_IDS = ['log', 'today', 'history', 'home', 'progress', 'exercises', 'settings', 'help'];
+
+// Show the requested page, hide all others, update sidebar highlight and URL hash.
+function navigateTo(page) {
+  // Fall back to 'log' for unknown or empty hashes
+  if (PAGE_IDS.indexOf(page) === -1) { page = 'log'; }
+
+  // Show/hide each page section
+  PAGE_IDS.forEach(function (id) {
+    var section = document.getElementById('page-' + id);
+    if (section) {
+      if (id === page) {
+        section.removeAttribute('hidden');
+      } else {
+        section.setAttribute('hidden', '');
+      }
+    }
+  });
+
+  // Highlight the matching sidebar link (only sidebar links get .active)
+  document.querySelectorAll('.sidebar-link').forEach(function (link) {
+    if (link.dataset.page === page) {
+      link.classList.add('active');
+    } else {
+      link.classList.remove('active');
+    }
+  });
+
+  // Keep the URL hash in sync without pushing a new history entry
+  if (location.hash !== '#' + page) {
+    history.replaceState(null, '', '#' + page);
+  }
+}
+
+// Handle the browser back/forward buttons and direct URL hash changes
+window.addEventListener('hashchange', function () {
+  navigateTo(location.hash.replace('#', ''));
+});
+
+// Profile dropdown toggle
+document.getElementById('profileBtn').addEventListener('click', function () {
+  var dropdown = document.getElementById('profileDropdown');
+  var open     = !dropdown.hidden;
+  dropdown.hidden = open;
+  this.setAttribute('aria-expanded', String(!open));
+});
+
+// Close the dropdown when clicking anywhere outside it
+document.addEventListener('click', function (e) {
+  var dropdown = document.getElementById('profileDropdown');
+  var btn      = document.getElementById('profileBtn');
+  if (!dropdown.hidden && !dropdown.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+    dropdown.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  }
+});
 
 // =============================================================
 // -- Workout app --
@@ -344,19 +410,31 @@ function renderSetRows(count, preserved) {
 
 // -- Rendering --
 
-// Fetches entries from Supabase and renders the list.
+// Fetches entries from Supabase and populates all three list containers:
+//   #entryList      — History page (all entries)
+//   #entryListToday — Today page  (today only)
+//   #todayInLog     — Log page sidebar (today only, no edit/delete actions)
 // Called after login and after every successful write.
 async function loadAndRender() {
   var entries = await fetchEntries();
   if (entries === null) { return; } // fetchEntries already showed the error
   cachedEntries = entries;
-  renderList(entries);
+
+  // History: all entries
+  renderList(entries, 'entryList', true);
+
+  // Today page and log sidebar: only today's entries
+  var todayEntries = entries.filter(function (e) { return e.date === todayISO(); });
+  renderList(todayEntries, 'entryListToday', true);
+  renderList(todayEntries, 'todayInLog', false);  // no edit/delete in the sidebar panel
 }
 
-// Groups entries by date and renders them newest-date first.
-// Accepts the entries array directly so it doesn't need to re-fetch.
-function renderList(entries) {
-  var container = document.getElementById('entryList');
+// Groups entries by date and renders them into the given container.
+// containerId — id of the <div> to render into
+// showActions  — whether to include Edit / Delete buttons on each card
+function renderList(entries, containerId, showActions) {
+  var container = document.getElementById(containerId);
+  if (!container) { return; }
   container.innerHTML = '';
 
   if (!entries || entries.length === 0) {
@@ -386,7 +464,7 @@ function renderList(entries) {
 
     // Entries within a date arrive newest-first from the query already
     groups[date].forEach(function (entry) {
-      group.appendChild(renderEntryCard(entry));
+      group.appendChild(renderEntryCard(entry, showActions));
     });
 
     container.appendChild(group);
@@ -394,11 +472,12 @@ function renderList(entries) {
 }
 
 // Builds one entry card DOM node.
-function renderEntryCard(entry) {
+// showActions — if true, include Edit and Delete buttons
+function renderEntryCard(entry, showActions) {
   var card = document.createElement('div');
   card.className = 'entry-card';
 
-  // Header row: title + action buttons
+  // Header row: title + optional action buttons
   var header = document.createElement('div');
   header.className = 'entry-header';
 
@@ -414,27 +493,30 @@ function renderEntryCard(entry) {
 
   info.appendChild(title);
   info.appendChild(cat);
-
-  var actions = document.createElement('div');
-  actions.className = 'entry-actions';
-
-  var editBtn       = document.createElement('button');
-  editBtn.type        = 'button';
-  editBtn.className   = 'btn-edit';
-  editBtn.textContent = 'Edit';
-  editBtn.addEventListener('click', function () { startEdit(entry.id); });
-
-  var deleteBtn       = document.createElement('button');
-  deleteBtn.type        = 'button';
-  deleteBtn.className   = 'btn-delete';
-  deleteBtn.textContent = 'Delete';
-  deleteBtn.addEventListener('click', function () { deleteEntry(entry.id); });
-
-  actions.appendChild(editBtn);
-  actions.appendChild(deleteBtn);
-
   header.appendChild(info);
-  header.appendChild(actions);
+
+  if (showActions) {
+    var actions = document.createElement('div');
+    actions.className = 'entry-actions';
+
+    var editBtn       = document.createElement('button');
+    editBtn.type        = 'button';
+    editBtn.className   = 'btn-edit';
+    editBtn.textContent = 'Edit';
+    editBtn.addEventListener('click', function () { startEdit(entry.id); });
+
+    var deleteBtn       = document.createElement('button');
+    deleteBtn.type        = 'button';
+    deleteBtn.className   = 'btn-delete';
+    deleteBtn.textContent = 'Delete';
+    deleteBtn.addEventListener('click', function () { deleteEntry(entry.id); });
+
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+    header.appendChild(actions);
+  }
+
+  card.appendChild(header);
 
   // Set lines: "1: 10 x 60 kg"
   var setsDiv     = document.createElement('div');
@@ -445,7 +527,6 @@ function renderEntryCard(entry) {
     setsDiv.appendChild(line);
   });
 
-  card.appendChild(header);
   card.appendChild(setsDiv);
   return card;
 }
@@ -472,7 +553,8 @@ function startEdit(id) {
   document.getElementById('submitBtn').textContent   = 'Update';
   document.getElementById('cancelBtn').style.display = 'block';
 
-  // Scroll the form into view on mobile
+  // Navigate to the Log page so the form is visible, then scroll to it
+  navigateTo('log');
   document.getElementById('workoutForm').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -626,4 +708,4 @@ document.getElementById('unit').value = loadUnit();
 renderSetRows(1, []);
 
 // Entry list is populated by showAppScreen() once auth is confirmed.
-// If there is no session, showLoginScreen() ensures the list is empty.
+// If there is no session, showLoginScreen() ensures all lists are empty.
