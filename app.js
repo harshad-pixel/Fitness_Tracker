@@ -18,13 +18,17 @@ function showLoginScreen() {
   // Clear the password field each time (email can stay for convenience)
   document.getElementById('authPassword').value = '';
   hideAuthMsg();
+  // Clear the entry list so stale data isn't visible after logout
+  document.getElementById('entryList').innerHTML = '';
 }
 
-// Hide the login screen, show the app, display the user's email
+// Hide the login screen, show the app, display the user's email, load entries
 function showAppScreen(user) {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appScreen').style.display   = 'block';
   document.getElementById('userEmail').textContent     = user.email;
+  // Load entries from Supabase now that we have a session
+  loadAndRender();
 }
 
 // Show a message (error or info) in the auth form
@@ -152,36 +156,125 @@ supabaseClient.auth.onAuthStateChange(function (event, session) {
 })();
 
 // =============================================================
-// -- Workout app (unchanged below this line) --
+// -- Workout app --
 // =============================================================
 
 // -- Constants --
-const STORAGE_KEY = 'workoutEntries';
-const UNIT_KEY    = 'workoutUnit';
+const UNIT_KEY = 'workoutUnit';
 
 // -- State --
-// null = Add mode; a numeric id = Edit mode
+// null = Add mode; a uuid string = Edit mode
 let editingId = null;
 
-// -- Storage layer --
-// Swap these two functions if you move to a server or different store later.
+// In-memory cache of the entries currently shown in the list.
+// Updated after every successful Supabase read/write so that
+// startEdit() can look up an entry without an extra network call.
+let cachedEntries = [];
 
-function loadEntries() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  return raw ? JSON.parse(raw) : [];
-}
+// -- Unit preference (stays in localStorage) --
 
-function saveEntries(entries) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-}
-
-// Persist the user's chosen unit so it pre-selects on next visit
 function saveUnit(unit) {
   localStorage.setItem(UNIT_KEY, unit);
 }
 
 function loadUnit() {
   return localStorage.getItem(UNIT_KEY) || 'kg';
+}
+
+// -- Supabase storage layer --
+
+// Fetch all entries for the logged-in user, ordered newest first.
+// Returns an array of entry objects mapped to the app's field names,
+// or null if the request failed.
+async function fetchEntries() {
+  var result = await supabaseClient
+    .from('workout_entries')
+    .select('id, entry_date, category, exercise, unit, sets')
+    .order('entry_date', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (result.error) {
+    showError('Could not load workouts: ' + result.error.message);
+    return null;
+  }
+
+  // Map entry_date -> date so the rest of the app doesn't need to change
+  return result.data.map(function (row) {
+    return {
+      id:       row.id,
+      date:     row.entry_date,
+      category: row.category,
+      exercise: row.exercise,
+      unit:     row.unit,
+      sets:     row.sets
+    };
+  });
+}
+
+// Insert a new entry. Returns the saved row (with its database-generated id),
+// or null if the request failed.
+async function insertEntry(entry) {
+  var result = await supabaseClient
+    .from('workout_entries')
+    .insert({
+      // id and user_id are set by the database — don't send them
+      entry_date: entry.date,
+      category:   entry.category,
+      exercise:   entry.exercise,
+      unit:       entry.unit,
+      sets:       entry.sets
+    })
+    .select('id, entry_date, category, exercise, unit, sets')
+    .single();
+
+  if (result.error) {
+    showError('Could not save workout: ' + result.error.message);
+    return null;
+  }
+
+  // Return with date mapped back for the app
+  var row = result.data;
+  return {
+    id:       row.id,
+    date:     row.entry_date,
+    category: row.category,
+    exercise: row.exercise,
+    unit:     row.unit,
+    sets:     row.sets
+  };
+}
+
+// Update an existing entry by id. Returns true on success, false on failure.
+async function updateEntry(id, fields) {
+  var result = await supabaseClient
+    .from('workout_entries')
+    .update({
+      category: fields.category,
+      exercise: fields.exercise,
+      unit:     fields.unit,
+      sets:     fields.sets
+    })
+    .eq('id', id);
+
+  if (result.error) {
+    showError('Could not update workout: ' + result.error.message);
+    return false;
+  }
+  return true;
+}
+
+// Delete an entry by id. Returns true on success, false on failure.
+async function deleteEntryById(id) {
+  var result = await supabaseClient
+    .from('workout_entries')
+    .delete()
+    .eq('id', id);
+
+  if (result.error) {
+    showError('Could not delete workout: ' + result.error.message);
+    return false;
+  }
+  return true;
 }
 
 // -- Helpers --
@@ -251,14 +344,22 @@ function renderSetRows(count, preserved) {
 
 // -- Rendering --
 
-// Groups entries by date and renders them newest-date first.
-function renderList() {
-  var container = document.getElementById('entryList');
-  var entries   = loadEntries();
+// Fetches entries from Supabase and renders the list.
+// Called after login and after every successful write.
+async function loadAndRender() {
+  var entries = await fetchEntries();
+  if (entries === null) { return; } // fetchEntries already showed the error
+  cachedEntries = entries;
+  renderList(entries);
+}
 
+// Groups entries by date and renders them newest-date first.
+// Accepts the entries array directly so it doesn't need to re-fetch.
+function renderList(entries) {
+  var container = document.getElementById('entryList');
   container.innerHTML = '';
 
-  if (entries.length === 0) {
+  if (!entries || entries.length === 0) {
     container.innerHTML = '<p class="empty-msg">No workouts yet</p>';
     return;
   }
@@ -270,8 +371,8 @@ function renderList() {
     groups[entry.date].push(entry);
   });
 
-  // Sort dates newest first
-  var dates = Object.keys(groups).sort().reverse();
+  // Dates are already sorted newest-first by the query; preserve that order
+  var dates = Object.keys(groups);
 
   dates.forEach(function (date) {
     var group = document.createElement('div');
@@ -283,8 +384,8 @@ function renderList() {
     heading.textContent = (date === todayISO()) ? 'Today' : date;
     group.appendChild(heading);
 
-    // Entries for this date, newest id first
-    groups[date].slice().reverse().forEach(function (entry) {
+    // Entries within a date arrive newest-first from the query already
+    groups[date].forEach(function (entry) {
       group.appendChild(renderEntryCard(entry));
     });
 
@@ -352,7 +453,8 @@ function renderEntryCard(entry) {
 // -- Edit / Delete --
 
 function startEdit(id) {
-  var entry = loadEntries().find(function (e) { return e.id === id; });
+  // Look up the entry in the in-memory cache — no network call needed
+  var entry = cachedEntries.find(function (e) { return e.id === id; });
   if (!entry) { return; }
 
   editingId = id;
@@ -386,12 +488,15 @@ function cancelEdit() {
   hideError();
 }
 
-function deleteEntry(id) {
-  var entries = loadEntries().filter(function (e) { return e.id !== id; });
-  saveEntries(entries);
-  renderList();
+async function deleteEntry(id) {
+  var ok = await deleteEntryById(id);
+  if (!ok) { return; } // deleteEntryById already showed the error
+
   // If the deleted entry was open for editing, cancel that too
   if (editingId === id) { cancelEdit(); }
+
+  // Re-fetch and re-render so the list stays in sync with the database
+  await loadAndRender();
 }
 
 // -- Validation --
@@ -438,7 +543,7 @@ function validateForm() {
 
 // -- Form submission --
 
-document.getElementById('workoutForm').addEventListener('submit', function (event) {
+document.getElementById('workoutForm').addEventListener('submit', async function (event) {
   event.preventDefault();
   hideError();
 
@@ -449,31 +554,40 @@ document.getElementById('workoutForm').addEventListener('submit', function (even
   // Remember the unit choice for next time
   saveUnit(unit);
 
-  var entries = loadEntries();
+  // Disable the button and show a saving state while the request runs
+  var btn          = document.getElementById('submitBtn');
+  btn.disabled     = true;
+  btn.textContent  = 'Saving…';
 
   if (editingId !== null) {
-    // Update existing entry — keep id and date, overwrite everything else
-    var index = entries.findIndex(function (e) { return e.id === editingId; });
-    if (index !== -1) {
-      entries[index].category = document.getElementById('category').value;
-      entries[index].exercise = document.getElementById('exerciseName').value.trim();
-      entries[index].unit     = unit;
-      entries[index].sets     = sets;
-    }
-    saveEntries(entries);
-    cancelEdit();
+    // Update existing entry in Supabase — keep id and date, overwrite everything else
+    var ok = await updateEntry(editingId, {
+      category: document.getElementById('category').value,
+      exercise: document.getElementById('exerciseName').value.trim(),
+      unit:     unit,
+      sets:     sets
+    });
+
+    btn.disabled    = false;
+    btn.textContent = 'Update';
+
+    if (!ok) { return; } // updateEntry already showed the error; leave the form open
+
+    cancelEdit(); // resets button text to 'Save' as well
   } else {
-    // Add new entry
-    var entry = {
-      id:       Date.now(),
+    // Insert new entry into Supabase
+    var saved = await insertEntry({
       date:     todayISO(),
       category: document.getElementById('category').value,
       exercise: document.getElementById('exerciseName').value.trim(),
       unit:     unit,
       sets:     sets
-    };
-    entries.push(entry);
-    saveEntries(entries);
+    });
+
+    btn.disabled    = false;
+    btn.textContent = 'Save';
+
+    if (!saved) { return; } // insertEntry already showed the error; leave the form open
 
     // Reset form but keep the unit preference
     document.getElementById('workoutForm').reset();
@@ -482,7 +596,8 @@ document.getElementById('workoutForm').addEventListener('submit', function (even
     renderSetRows(1, []);
   }
 
-  renderList();
+  // Re-fetch so the list reflects the actual database state
+  await loadAndRender();
 });
 
 // Cancel button returns to Add mode without saving
@@ -510,5 +625,5 @@ document.getElementById('unit').value = loadUnit();
 // Render the initial single set row
 renderSetRows(1, []);
 
-// Render the saved entries list
-renderList();
+// Entry list is populated by showAppScreen() once auth is confirmed.
+// If there is no session, showLoginScreen() ensures the list is empty.
