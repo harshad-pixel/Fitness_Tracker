@@ -9,38 +9,236 @@ const SUPABASE_KEY = 'sb_publishable_hc960vuEjjelT7Dpef4YIw_UeCeP1QM';
 // We name our client supabaseClient to avoid colliding with that global.
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// -- Auth helpers --
+// =============================================================
+// -- Page & auth state --
+// =============================================================
 
-// Show the login screen, hide the app
-function showLoginScreen() {
-  document.getElementById('loginScreen').style.display = 'block';
-  document.getElementById('appScreen').style.display   = 'none';
-  // Clear the password field each time (email can stay for convenience)
+// Pages that require a logged-in session
+var PROTECTED_PAGES = ['log', 'today', 'history'];
+
+// Pages that are always public
+var PUBLIC_PAGES = ['home', 'exercises', 'progress', 'settings', 'help'];
+
+// All page keys known to the router
+var PAGE_IDS = PUBLIC_PAGES.concat(PROTECTED_PAGES);
+
+// The last public page the user was on — used when closing the auth popup
+// without logging in, so we can send them back somewhere sensible.
+var lastPublicPage = 'exercises';
+
+// Currently signed-in Supabase user object, or null if logged out.
+var currentUser = null;
+
+// =============================================================
+// -- Navigation --
+// =============================================================
+
+// Show the requested page, hide all others, update the sidebar highlight
+// and URL hash. If the page is protected and the user is logged out,
+// open the auth popup instead (page content stays hidden).
+function navigateTo(page) {
+  // Fall back to a safe default for unknown or empty hashes
+  if (PAGE_IDS.indexOf(page) === -1) {
+    page = 'home';
+  }
+
+  // If the requested page is protected and there is no session, intercept:
+  // remember which page was asked for, open the auth popup, and stop here.
+  if (PROTECTED_PAGES.indexOf(page) !== -1 && !currentUser) {
+    openAuthModal(page);
+    return;
+  }
+
+  // Track the last public page so the popup close button can return there
+  if (PUBLIC_PAGES.indexOf(page) !== -1) {
+    lastPublicPage = page;
+  }
+
+  // Show only the target section
+  PAGE_IDS.forEach(function (id) {
+    var section = document.getElementById('page-' + id);
+    if (!section) { return; }
+    if (id === page) {
+      section.removeAttribute('hidden');
+    } else {
+      section.setAttribute('hidden', '');
+    }
+  });
+
+  // Highlight the matching sidebar link
+  document.querySelectorAll('.sidebar-link').forEach(function (link) {
+    link.classList.toggle('active', link.dataset.page === page);
+  });
+
+  // Keep the URL hash in sync (no extra history entry)
+  if (location.hash !== '#' + page) {
+    history.replaceState(null, '', '#' + page);
+  }
+}
+
+// Handle browser back/forward and direct hash edits
+window.addEventListener('hashchange', function () {
+  navigateTo(location.hash.replace('#', ''));
+});
+
+// =============================================================
+// -- Top-bar: login button vs. profile dropdown --
+// =============================================================
+
+// Update the top-bar right corner to reflect auth state.
+// Logged out: show "Log in" button, hide profile.
+// Logged in:  hide "Log in" button, show profile with email.
+function updateTopBar(user) {
+  var loginBtn       = document.getElementById('topbarLoginBtn');
+  var profileBtn     = document.getElementById('profileBtn');
+  var profileDropdown = document.getElementById('profileDropdown');
+
+  if (user) {
+    loginBtn.hidden    = true;
+    profileBtn.hidden  = false;
+    document.getElementById('userEmail').textContent = user.email;
+  } else {
+    loginBtn.hidden    = false;
+    profileBtn.hidden  = true;
+    // Make sure the dropdown is closed too
+    profileDropdown.hidden = true;
+    profileBtn.setAttribute('aria-expanded', 'false');
+  }
+}
+
+// Top-bar "Log in" button — opens the popup with no specific destination;
+// after login, the user stays on the current page.
+document.getElementById('topbarLoginBtn').addEventListener('click', function () {
+  openAuthModal(null);
+});
+
+// Profile dropdown toggle (logged-in state)
+document.getElementById('profileBtn').addEventListener('click', function () {
+  var dropdown = document.getElementById('profileDropdown');
+  var open     = !dropdown.hidden;
+  dropdown.hidden = open;
+  this.setAttribute('aria-expanded', String(!open));
+});
+
+// Close the dropdown on outside click
+document.addEventListener('click', function (e) {
+  var dropdown = document.getElementById('profileDropdown');
+  var btn      = document.getElementById('profileBtn');
+  if (!dropdown.hidden &&
+      !dropdown.contains(e.target) &&
+      e.target !== btn &&
+      !btn.contains(e.target)) {
+    dropdown.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+// Log out
+document.getElementById('logoutBtn').addEventListener('click', async function () {
+  await supabaseClient.auth.signOut();
+  // onAuthStateChange fires → handleAuthChange(null) clears everything
+});
+
+// =============================================================
+// -- Auth popup --
+// =============================================================
+
+// Which page the user was trying to reach when the popup opened.
+// null means they clicked "Log in" from a public page (no redirect needed).
+var authDestinationPage = null;
+
+// Current popup mode: 'login' or 'signup'
+var authMode = 'login';
+
+// Open the auth popup. destinationPage is the protected page they asked
+// for, or null if they just clicked "Log in" from a public page.
+function openAuthModal(destinationPage) {
+  authDestinationPage = destinationPage;
+
+  // Reset to login mode and clear fields / messages each time
+  setAuthMode('login');
+  document.getElementById('authEmail').value    = '';
   document.getElementById('authPassword').value = '';
   hideAuthMsg();
-  // Clear the entry list so stale data isn't visible after logout
-  document.getElementById('entryList').innerHTML    = '';
-  document.getElementById('entryListToday').innerHTML = '';
-  document.getElementById('todayInLog').innerHTML   = '';
+
+  // Show the popup, lock page scroll, focus the email field
+  document.getElementById('authModal').removeAttribute('hidden');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('authEmail').focus();
 }
 
-// Hide the login screen, show the app, display the user's email, load entries
-function showAppScreen(user) {
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('appScreen').style.display   = 'block';
-  document.getElementById('userEmail').textContent     = user.email;
-  // Navigate to the hash in the URL, or default to #log
-  navigateTo(location.hash.replace('#', '') || 'log');
-  // Load entries from Supabase now that we have a session
-  loadAndRender();
+// Close the popup and restore scroll.
+// If the user cancelled (no login), navigate back to the last public page.
+function closeAuthModal(cancelled) {
+  document.getElementById('authModal').setAttribute('hidden', '');
+  document.body.style.overflow = '';
+
+  if (cancelled) {
+    // Send them back to wherever they were before trying a protected page
+    navigateTo(lastPublicPage);
+  }
 }
 
-// Show a message (error or info) in the auth form
+// Switch the popup between 'login' and 'signup' modes.
+function setAuthMode(mode) {
+  authMode = mode;
+
+  var loginToggle  = document.getElementById('authModeLogin');
+  var signupToggle = document.getElementById('authModeSignup');
+  var submitBtn    = document.getElementById('authSubmitBtn');
+
+  loginToggle.classList.toggle('active', mode === 'login');
+  signupToggle.classList.toggle('active', mode === 'signup');
+
+  submitBtn.textContent = (mode === 'login') ? 'Log in' : 'Sign up';
+
+  // Update autocomplete hint on the password field
+  document.getElementById('authPassword').autocomplete =
+    (mode === 'login') ? 'current-password' : 'new-password';
+
+  hideAuthMsg();
+}
+
+// Mode toggle buttons
+document.getElementById('authModeLogin').addEventListener('click', function () {
+  setAuthMode('login');
+});
+document.getElementById('authModeSignup').addEventListener('click', function () {
+  setAuthMode('signup');
+});
+
+// Show/hide password toggle
+document.getElementById('authPwToggle').addEventListener('click', function () {
+  var input = document.getElementById('authPassword');
+  var showing = input.type === 'text';
+  input.type       = showing ? 'password' : 'text';
+  this.textContent = showing ? 'Show' : 'Hide';
+  this.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+});
+
+// X button closes the popup (cancelled = true → return to last public page)
+document.getElementById('authModalClose').addEventListener('click', function () {
+  closeAuthModal(true);
+});
+
+// Click on the dark backdrop (but not inside the white box) also closes it
+document.getElementById('authModal').addEventListener('click', function (e) {
+  if (e.target === this) { closeAuthModal(true); }
+});
+
+// Esc key closes the popup
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    var modal = document.getElementById('authModal');
+    if (!modal.hidden) { closeAuthModal(true); }
+  }
+});
+
+// Show a message inside the popup (error or info)
 function showAuthMsg(msg, isError) {
   var el = document.getElementById('authMsg');
   el.textContent   = msg;
   el.style.display = 'block';
-  // Reuse .error-msg colour for errors; softer colour for info
   el.style.color   = isError ? '#c53030' : '#2b6cb0';
 }
 
@@ -50,7 +248,7 @@ function hideAuthMsg() {
   el.style.display = 'none';
 }
 
-// Map raw Supabase error messages to something friendlier
+// Map raw Supabase error strings to something user-friendly
 function friendlyAuthError(message) {
   if (!message) { return 'Something went wrong. Please try again.'; }
   var m = message.toLowerCase();
@@ -69,13 +267,11 @@ function friendlyAuthError(message) {
   if (m.includes('unable to validate email address')) {
     return 'Please enter a valid email address.';
   }
-  // Fall back to the raw message if we don't recognise it
   return message;
 }
 
-// -- Auth event handlers --
-
-document.getElementById('loginBtn').addEventListener('click', async function () {
+// Main submit handler — runs signIn or signUp depending on current mode
+document.getElementById('authSubmitBtn').addEventListener('click', async function () {
   var email    = document.getElementById('authEmail').value.trim();
   var password = document.getElementById('authPassword').value;
 
@@ -85,141 +281,109 @@ document.getElementById('loginBtn').addEventListener('click', async function () 
   }
 
   hideAuthMsg();
+
+  // Loading state
   this.disabled    = true;
-  this.textContent = 'Logging in…';
+  this.textContent = 'Please wait…';
 
-  var result = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+  var result;
 
-  this.disabled    = false;
-  this.textContent = 'Log in';
-
-  if (result.error) {
-    showAuthMsg(friendlyAuthError(result.error.message), true);
-  }
-  // On success, onAuthStateChange fires and calls showAppScreen()
-});
-
-document.getElementById('signupBtn').addEventListener('click', async function () {
-  var email    = document.getElementById('authEmail').value.trim();
-  var password = document.getElementById('authPassword').value;
-
-  if (!email || !password) {
-    showAuthMsg('Please enter your email and password.', true);
-    return;
+  if (authMode === 'login') {
+    result = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+  } else {
+    result = await supabaseClient.auth.signUp({ email: email, password: password });
   }
 
-  hideAuthMsg();
-  this.disabled    = true;
-  this.textContent = 'Signing up…';
-
-  var result = await supabaseClient.auth.signUp({ email: email, password: password });
-
+  // Restore button text to match current mode (in case of error)
   this.disabled    = false;
-  this.textContent = 'Sign up';
+  this.textContent = (authMode === 'login') ? 'Log in' : 'Sign up';
 
   if (result.error) {
     showAuthMsg(friendlyAuthError(result.error.message), true);
     return;
   }
 
-  // Supabase may require email confirmation before the session is active.
-  // If there is no session yet, tell the user to check their inbox.
-  if (!result.data.session) {
-    showAuthMsg('Account created! Check your email to confirm your address.', false);
+  // Sign-up with email confirmation pending — no session yet
+  if (authMode === 'signup' && !result.data.session) {
+    showAuthMsg('Check your email to confirm your account.', false);
+    return;
   }
-  // If email confirmation is disabled, onAuthStateChange fires immediately.
-});
 
-document.getElementById('logoutBtn').addEventListener('click', async function () {
-  await supabaseClient.auth.signOut();
-  // onAuthStateChange fires and calls showLoginScreen()
+  // Success — onAuthStateChange fires → handleAuthChange() takes over
+  // (closes the popup and navigates to the destination)
 });
-
-// -- Auth state listener --
-// This is the single place that switches screens.
-// It fires once on page load with the existing session (or null),
-// and again whenever the user signs in or out.
-supabaseClient.auth.onAuthStateChange(function (event, session) {
-  if (session && session.user) {
-    showAppScreen(session.user);
-  } else {
-    showLoginScreen();
-  }
-});
-
-// -- Init: check for an existing session on page load --
-// onAuthStateChange already fires on load, but getSession() ensures
-// we apply the right screen even before that callback runs.
-(async function () {
-  var result = await supabaseClient.auth.getSession();
-  if (result.data.session && result.data.session.user) {
-    showAppScreen(result.data.session.user);
-  } else {
-    showLoginScreen();
-  }
-})();
 
 // =============================================================
-// -- Navigation --
+// -- Auth state handling --
 // =============================================================
 
-// Valid page keys and the matching section IDs in the HTML
-var PAGE_IDS = ['log', 'today', 'history', 'home', 'progress', 'exercises', 'settings', 'help'];
+// Called whenever the session changes (login, logout, page reload).
+// This is the single place that reacts to auth state.
+function handleAuthChange(user) {
+  currentUser = user;
+  updateTopBar(user);
 
-// Show the requested page, hide all others, update sidebar highlight and URL hash.
-function navigateTo(page) {
-  // Fall back to 'log' for unknown or empty hashes
-  if (PAGE_IDS.indexOf(page) === -1) { page = 'log'; }
+  if (user) {
+    // User just logged in (or already had a session on page load)
+    closeAuthModal(false); // close without redirecting to lastPublicPage
 
-  // Show/hide each page section
-  PAGE_IDS.forEach(function (id) {
-    var section = document.getElementById('page-' + id);
-    if (section) {
-      if (id === page) {
-        section.removeAttribute('hidden');
-      } else {
-        section.setAttribute('hidden', '');
-      }
+    // Navigate to the page they were trying to reach, or the default
+    var dest = authDestinationPage || (location.hash.replace('#', '') || 'log');
+    authDestinationPage = null; // clear so it isn't reused
+    navigateTo(dest);
+
+    // Load their workout data
+    loadAndRender();
+  } else {
+    // User logged out or has no session
+    // Clear workout data from all list containers
+    document.getElementById('entryList').innerHTML      = '';
+    document.getElementById('entryListToday').innerHTML = '';
+    document.getElementById('todayInLog').innerHTML     = '';
+
+    // Navigate to exercises (public) if currently on a protected page
+    var current = location.hash.replace('#', '');
+    if (PROTECTED_PAGES.indexOf(current) !== -1) {
+      navigateTo('exercises');
     }
-  });
-
-  // Highlight the matching sidebar link (only sidebar links get .active)
-  document.querySelectorAll('.sidebar-link').forEach(function (link) {
-    if (link.dataset.page === page) {
-      link.classList.add('active');
-    } else {
-      link.classList.remove('active');
-    }
-  });
-
-  // Keep the URL hash in sync without pushing a new history entry
-  if (location.hash !== '#' + page) {
-    history.replaceState(null, '', '#' + page);
   }
 }
 
-// Handle the browser back/forward buttons and direct URL hash changes
-window.addEventListener('hashchange', function () {
-  navigateTo(location.hash.replace('#', ''));
+// Supabase listener — fires on every auth event and once on page load
+supabaseClient.auth.onAuthStateChange(function (event, session) {
+  handleAuthChange(session ? session.user : null);
 });
 
-// Profile dropdown toggle
-document.getElementById('profileBtn').addEventListener('click', function () {
-  var dropdown = document.getElementById('profileDropdown');
-  var open     = !dropdown.hidden;
-  dropdown.hidden = open;
-  this.setAttribute('aria-expanded', String(!open));
-});
+// =============================================================
+// -- Init --
+// =============================================================
 
-// Close the dropdown when clicking anywhere outside it
-document.addEventListener('click', function (e) {
-  var dropdown = document.getElementById('profileDropdown');
-  var btn      = document.getElementById('profileBtn');
-  if (!dropdown.hidden && !dropdown.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
-    dropdown.hidden = true;
-    btn.setAttribute('aria-expanded', 'false');
+(async function () {
+  // Apply saved unit preference before anything renders
+  document.getElementById('unit').value = loadUnit();
+  renderSetRows(1, []);
+
+  // Check for an existing session
+  var result = await supabaseClient.auth.getSession();
+  var user   = result.data.session ? result.data.session.user : null;
+
+  currentUser = user;
+  updateTopBar(user);
+
+  // Decide the starting page
+  var hash = location.hash.replace('#', '');
+
+  if (!hash) {
+    // No hash: always open Home
+    navigateTo('home');
+  } else {
+    // Hash present — navigateTo handles the protected-page check
+    navigateTo(hash);
   }
-});
+
+  // If logged in, load data
+  if (user) { loadAndRender(); }
+})();
 
 // =============================================================
 // -- Workout app --
@@ -232,9 +396,8 @@ const UNIT_KEY = 'workoutUnit';
 // null = Add mode; a uuid string = Edit mode
 let editingId = null;
 
-// In-memory cache of the entries currently shown in the list.
-// Updated after every successful Supabase read/write so that
-// startEdit() can look up an entry without an extra network call.
+// In-memory cache of entries — updated after every successful Supabase call
+// so startEdit() can look up an entry without an extra network round-trip.
 let cachedEntries = [];
 
 // -- Unit preference (stays in localStorage) --
@@ -250,8 +413,7 @@ function loadUnit() {
 // -- Supabase storage layer --
 
 // Fetch all entries for the logged-in user, ordered newest first.
-// Returns an array of entry objects mapped to the app's field names,
-// or null if the request failed.
+// Returns an array of entry objects, or null if the request failed.
 async function fetchEntries() {
   var result = await supabaseClient
     .from('workout_entries')
@@ -277,13 +439,11 @@ async function fetchEntries() {
   });
 }
 
-// Insert a new entry. Returns the saved row (with its database-generated id),
-// or null if the request failed.
+// Insert a new entry. Returns the saved row or null on failure.
 async function insertEntry(entry) {
   var result = await supabaseClient
     .from('workout_entries')
     .insert({
-      // id and user_id are set by the database — don't send them
       entry_date: entry.date,
       category:   entry.category,
       exercise:   entry.exercise,
@@ -298,7 +458,6 @@ async function insertEntry(entry) {
     return null;
   }
 
-  // Return with date mapped back for the app
   var row = result.data;
   return {
     id:       row.id,
@@ -378,21 +537,17 @@ function renderSetRows(count, preserved) {
     var row = document.createElement('div');
     row.className = 'set-row';
 
-    // "Set N" label
     var lbl       = document.createElement('span');
     lbl.className   = 'set-label';
     lbl.textContent = 'Set ' + (i + 1);
 
-    // Reps input
     var repsInput       = document.createElement('input');
     repsInput.type        = 'number';
     repsInput.className   = 'input-reps';
     repsInput.placeholder = 'Reps';
     repsInput.min         = '1';
-    // Restore previously typed value if the row existed before
     repsInput.value       = (preserved[i] && preserved[i].reps) ? preserved[i].reps : '';
 
-    // Weight input
     var weightInput       = document.createElement('input');
     weightInput.type        = 'number';
     weightInput.className   = 'input-weight';
@@ -413,25 +568,22 @@ function renderSetRows(count, preserved) {
 // Fetches entries from Supabase and populates all three list containers:
 //   #entryList      — History page (all entries)
 //   #entryListToday — Today page  (today only)
-//   #todayInLog     — Log page sidebar (today only, no edit/delete actions)
+//   #todayInLog     — Log page sidebar (today only, no edit/delete)
 // Called after login and after every successful write.
 async function loadAndRender() {
   var entries = await fetchEntries();
-  if (entries === null) { return; } // fetchEntries already showed the error
+  if (entries === null) { return; }
   cachedEntries = entries;
 
-  // History: all entries
   renderList(entries, 'entryList', true);
 
-  // Today page and log sidebar: only today's entries
   var todayEntries = entries.filter(function (e) { return e.date === todayISO(); });
   renderList(todayEntries, 'entryListToday', true);
-  renderList(todayEntries, 'todayInLog', false);  // no edit/delete in the sidebar panel
+  renderList(todayEntries, 'todayInLog', false);
 }
 
-// Groups entries by date and renders them into the given container.
-// containerId — id of the <div> to render into
-// showActions  — whether to include Edit / Delete buttons on each card
+// Groups entries by date and renders them into containerId.
+// showActions controls whether Edit / Delete buttons appear on each card.
 function renderList(entries, containerId, showActions) {
   var container = document.getElementById(containerId);
   if (!container) { return; }
@@ -442,27 +594,22 @@ function renderList(entries, containerId, showActions) {
     return;
   }
 
-  // Build a map of date -> entries[]
   var groups = {};
   entries.forEach(function (entry) {
     if (!groups[entry.date]) { groups[entry.date] = []; }
     groups[entry.date].push(entry);
   });
 
-  // Dates are already sorted newest-first by the query; preserve that order
-  var dates = Object.keys(groups);
-
-  dates.forEach(function (date) {
+  // Dates arrive newest-first from the query; Object.keys preserves insertion order
+  Object.keys(groups).forEach(function (date) {
     var group = document.createElement('div');
     group.className = 'date-group';
 
-    // Label today's group "Today", everything else shows the date string
     var heading       = document.createElement('div');
     heading.className   = 'date-heading';
     heading.textContent = (date === todayISO()) ? 'Today' : date;
     group.appendChild(heading);
 
-    // Entries within a date arrive newest-first from the query already
     groups[date].forEach(function (entry) {
       group.appendChild(renderEntryCard(entry, showActions));
     });
@@ -472,12 +619,10 @@ function renderList(entries, containerId, showActions) {
 }
 
 // Builds one entry card DOM node.
-// showActions — if true, include Edit and Delete buttons
 function renderEntryCard(entry, showActions) {
   var card = document.createElement('div');
   card.className = 'entry-card';
 
-  // Header row: title + optional action buttons
   var header = document.createElement('div');
   header.className = 'entry-header';
 
@@ -518,7 +663,6 @@ function renderEntryCard(entry, showActions) {
 
   card.appendChild(header);
 
-  // Set lines: "1: 10 x 60 kg"
   var setsDiv     = document.createElement('div');
   setsDiv.className = 'entry-sets';
   entry.sets.forEach(function (s, i) {
@@ -534,26 +678,21 @@ function renderEntryCard(entry, showActions) {
 // -- Edit / Delete --
 
 function startEdit(id) {
-  // Look up the entry in the in-memory cache — no network call needed
   var entry = cachedEntries.find(function (e) { return e.id === id; });
   if (!entry) { return; }
 
   editingId = id;
 
-  // Fill the form fields
   document.getElementById('category').value     = entry.category;
   document.getElementById('exerciseName').value = entry.exercise;
   document.getElementById('unit').value         = entry.unit;
   document.getElementById('numSets').value      = entry.sets.length;
 
-  // Render set rows pre-filled with the entry's values
   renderSetRows(entry.sets.length, entry.sets);
 
-  // Switch to Update mode
   document.getElementById('submitBtn').textContent   = 'Update';
   document.getElementById('cancelBtn').style.display = 'block';
 
-  // Navigate to the Log page so the form is visible, then scroll to it
   navigateTo('log');
   document.getElementById('workoutForm').scrollIntoView({ behavior: 'smooth' });
 }
@@ -561,7 +700,6 @@ function startEdit(id) {
 function cancelEdit() {
   editingId = null;
   document.getElementById('workoutForm').reset();
-  // Restore unit preference after form.reset() clears the select
   document.getElementById('unit').value    = loadUnit();
   document.getElementById('numSets').value = 1;
   renderSetRows(1, []);
@@ -572,12 +710,8 @@ function cancelEdit() {
 
 async function deleteEntry(id) {
   var ok = await deleteEntryById(id);
-  if (!ok) { return; } // deleteEntryById already showed the error
-
-  // If the deleted entry was open for editing, cancel that too
+  if (!ok) { return; }
   if (editingId === id) { cancelEdit(); }
-
-  // Re-fetch and re-render so the list stays in sync with the database
   await loadAndRender();
 }
 
@@ -595,7 +729,7 @@ function hideError() {
   el.style.display = 'none';
 }
 
-// Returns an array of { reps, weight } if valid, or null if validation fails.
+// Returns an array of { reps, weight } or null if validation fails.
 function validateForm() {
   var category = document.getElementById('category').value;
   var exercise = document.getElementById('exerciseName').value.trim();
@@ -630,19 +764,16 @@ document.getElementById('workoutForm').addEventListener('submit', async function
   hideError();
 
   var sets = validateForm();
-  if (!sets) { return; } // validation failed
+  if (!sets) { return; }
 
   var unit = document.getElementById('unit').value;
-  // Remember the unit choice for next time
   saveUnit(unit);
 
-  // Disable the button and show a saving state while the request runs
-  var btn          = document.getElementById('submitBtn');
-  btn.disabled     = true;
-  btn.textContent  = 'Saving…';
+  var btn         = document.getElementById('submitBtn');
+  btn.disabled    = true;
+  btn.textContent = 'Saving…';
 
   if (editingId !== null) {
-    // Update existing entry in Supabase — keep id and date, overwrite everything else
     var ok = await updateEntry(editingId, {
       category: document.getElementById('category').value,
       exercise: document.getElementById('exerciseName').value.trim(),
@@ -653,11 +784,9 @@ document.getElementById('workoutForm').addEventListener('submit', async function
     btn.disabled    = false;
     btn.textContent = 'Update';
 
-    if (!ok) { return; } // updateEntry already showed the error; leave the form open
-
-    cancelEdit(); // resets button text to 'Save' as well
+    if (!ok) { return; }
+    cancelEdit();
   } else {
-    // Insert new entry into Supabase
     var saved = await insertEntry({
       date:     todayISO(),
       category: document.getElementById('category').value,
@@ -669,24 +798,21 @@ document.getElementById('workoutForm').addEventListener('submit', async function
     btn.disabled    = false;
     btn.textContent = 'Save';
 
-    if (!saved) { return; } // insertEntry already showed the error; leave the form open
+    if (!saved) { return; }
 
-    // Reset form but keep the unit preference
     document.getElementById('workoutForm').reset();
     document.getElementById('unit').value    = unit;
     document.getElementById('numSets').value = 1;
     renderSetRows(1, []);
   }
 
-  // Re-fetch so the list reflects the actual database state
   await loadAndRender();
 });
 
-// Cancel button returns to Add mode without saving
+// Cancel button
 document.getElementById('cancelBtn').addEventListener('click', cancelEdit);
 
-// Regenerate set rows when the number-of-sets input changes.
-// Collect current values first so they are not lost.
+// Regenerate set rows when the sets count changes
 document.getElementById('numSets').addEventListener('input', function () {
   var count = parseInt(this.value, 10);
   if (!count || count < 1) { return; }
@@ -698,14 +824,3 @@ document.getElementById('numSets').addEventListener('input', function () {
 document.getElementById('unit').addEventListener('change', function () {
   saveUnit(this.value);
 });
-
-// -- Init --
-
-// Apply saved unit preference
-document.getElementById('unit').value = loadUnit();
-
-// Render the initial single set row
-renderSetRows(1, []);
-
-// Entry list is populated by showAppScreen() once auth is confirmed.
-// If there is no session, showLoginScreen() ensures all lists are empty.
