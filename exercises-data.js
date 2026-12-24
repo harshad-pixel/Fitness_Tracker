@@ -9,11 +9,15 @@
 //   difficulty       — 'Beginner' | 'Intermediate' | 'Advanced'
 //   primaryMuscles   — from the fixed muscle list below
 //   secondaryMuscles — from the fixed muscle list below
-//   image            — null (placeholder for future images)
+//   image            — path to first image, or null
+//   images           — array of all image paths (may be empty)
 //   description      — 1–2 sentences
 //   steps            — 4–6 strings
 //   tips             — 2–3 strings
 //   mistakes         — 2–3 strings
+//
+// Images are stored at images/exercises/<id>/0.jpg, 1.jpg …
+// Exercises with no match keep image: null and images: []
 //
 // Fixed muscle list:
 //   Chest, Upper chest, Lats, Upper back, Lower back, Traps,
@@ -34,7 +38,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Chest'],
     secondaryMuscles: ['Triceps', 'Front shoulders'],
-    image: null,
+    image: 'images/exercises/barbell-bench-press/0.jpg',
+    images: [
+      'images/exercises/barbell-bench-press/0.jpg',
+      'images/exercises/barbell-bench-press/1.jpg'
+    ],
     description: 'The barbell bench press is the most widely used upper-body strength exercise, training the pectorals, triceps and front deltoids under heavy load.',
     steps: [
       'Lie flat on the bench with your eyes directly under the bar.',
@@ -61,7 +69,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Upper chest'],
     secondaryMuscles: ['Triceps', 'Front shoulders'],
-    image: null,
+    image: 'images/exercises/incline-dumbbell-press/0.jpg',
+    images: [
+      'images/exercises/incline-dumbbell-press/0.jpg',
+      'images/exercises/incline-dumbbell-press/1.jpg'
+    ],
     description: 'Performed on an incline bench, this press shifts emphasis to the upper pectorals and lets each arm move independently to correct strength imbalances.',
     steps: [
       'Set the bench to 30–45° and sit with a dumbbell on each knee.',
@@ -87,7 +99,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Chest'],
     secondaryMuscles: ['Front shoulders'],
-    image: null,
+    image: 'images/exercises/cable-fly/0.jpg',
+    images: [
+      'images/exercises/cable-fly/0.jpg',
+      'images/exercises/cable-fly/1.jpg'
+    ],
     description: 'The cable fly provides constant tension on the pectorals throughout the full range of motion, making it an effective isolation or finishing movement.',
     steps: [
       'Set both pulleys at chest height and attach D-handles.',
@@ -115,6 +131,7 @@ const EXERCISES = [
     primaryMuscles: ['Chest'],
     secondaryMuscles: ['Triceps', 'Front shoulders', 'Abs'],
     image: null,
+    images: [],
     description: 'The push-up trains the chest, triceps and shoulders while requiring core stability, and can be scaled for any level with no equipment.',
     steps: [
       'Start in a high plank with hands slightly wider than shoulder-width.',
@@ -140,7 +157,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Chest'],
     secondaryMuscles: ['Lats', 'Triceps'],
-    image: null,
+    image: 'images/exercises/dumbbell-pullover/0.jpg',
+    images: [
+      'images/exercises/dumbbell-pullover/0.jpg',
+      'images/exercises/dumbbell-pullover/1.jpg'
+    ],
     description: 'The dumbbell pullover stretches and contracts the chest and lats through a long arc, making it one of the few exercises that hits both muscle groups in a single movement.',
     steps: [
       'Lie across a flat bench with only your upper back supported; feet flat on the floor.',
@@ -170,6 +191,7 @@ const EXERCISES = [
     primaryMuscles: ['Lats'],
     secondaryMuscles: ['Biceps', 'Rear shoulders', 'Abs'],
     image: null,
+    images: [],
     description: 'The pull-up is one of the best upper-body pulling exercises, developing the lats, biceps and rear shoulders simultaneously using only bodyweight.',
     steps: [
       'Hang from a pull-up bar with an overhand grip slightly wider than shoulder-width.',
@@ -196,7 +218,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Lats', 'Upper back'],
     secondaryMuscles: ['Biceps', 'Rear shoulders', 'Lower back'],
-    image: null,
+    image: 'images/exercises/barbell-row/0.jpg',
+    images: [
+      'images/exercises/barbell-row/0.jpg',
+      'images/exercises/barbell-row/1.jpg'
+    ],
     description: 'The bent-over row is a cornerstone back exercise that builds thickness across the lats, rhomboids and traps while also demanding significant lower-back and core stability.',
     steps: [
       'Stand with feet hip-width apart and hinge forward until your torso is about 45° to the floor.',
@@ -206,7 +232,7 @@ const EXERCISES = [
       'Lower the bar under control back to the start.'
     ],
     tips: [
-      'Keep your lower back flat — a rounded spine under a loaded bar is a injury risk.',
+      'Keep your lower back flat — a rounded spine under a loaded bar is an injury risk.',
       'Pull the bar to your stomach, not your chest, to maximise lat engagement.'
     ],
     mistakes: [
@@ -223,7 +249,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Lats'],
     secondaryMuscles: ['Biceps', 'Rear shoulders', 'Traps'],
-    image: null,
+    image: 'images/exercises/lat-pulldown/0.jpg',
+    images: [
+      'images/exercises/lat-pulldown/0.jpg',
+      'images/exercises/lat-pulldown/1.jpg'
+    ],
     description: 'The lat pulldown mimics the pull-up pattern on a machine, making it ideal for building lat strength before progressing to bodyweight pull-ups or for adding volume after them.',
     steps: [
       'Sit at a lat pulldown machine and secure your thighs under the pad.',
@@ -250,7 +280,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Upper back', 'Lats'],
     secondaryMuscles: ['Biceps', 'Rear shoulders'],
-    image: null,
+    image: 'images/exercises/seated-cable-row/0.jpg',
+    images: [
+      'images/exercises/seated-cable-row/0.jpg',
+      'images/exercises/seated-cable-row/1.jpg'
+    ],
     description: 'The seated cable row builds mid-back thickness with constant cable tension, and the close-grip handle allows a full stretch at the front and a strong squeeze at the back.',
     steps: [
       'Sit on the cable row bench with feet on the platform and knees slightly bent.',
@@ -277,7 +311,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Lats'],
     secondaryMuscles: ['Upper back', 'Biceps', 'Rear shoulders'],
-    image: null,
+    image: 'images/exercises/dumbbell-single-arm-row/0.jpg',
+    images: [
+      'images/exercises/dumbbell-single-arm-row/0.jpg',
+      'images/exercises/dumbbell-single-arm-row/1.jpg'
+    ],
     description: 'The single-arm dumbbell row lets you train each side of the back independently, allowing a greater range of motion and helping to correct left-to-right imbalances.',
     steps: [
       'Place one hand and the same-side knee on a flat bench for support.',
@@ -306,7 +344,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Quads', 'Glutes'],
     secondaryMuscles: ['Hamstrings', 'Lower back', 'Abs'],
-    image: null,
+    image: 'images/exercises/barbell-squat/0.jpg',
+    images: [
+      'images/exercises/barbell-squat/0.jpg',
+      'images/exercises/barbell-squat/1.jpg'
+    ],
     description: 'The barbell back squat loads the entire lower body and core under heavy axial load, driving strength and muscle across the quads, glutes and hamstrings.',
     steps: [
       'Set the bar at upper-chest height in a squat rack and step under it across your upper traps.',
@@ -333,7 +375,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Hamstrings', 'Glutes'],
     secondaryMuscles: ['Lower back', 'Traps', 'Forearms'],
-    image: null,
+    image: 'images/exercises/romanian-deadlift/0.jpg',
+    images: [
+      'images/exercises/romanian-deadlift/0.jpg',
+      'images/exercises/romanian-deadlift/1.jpg'
+    ],
     description: 'The Romanian deadlift trains the hamstrings and glutes through a hip hinge with a strong eccentric stretch, making it one of the best exercises for posterior-chain development.',
     steps: [
       'Stand holding a barbell at hip height with an overhand grip, feet hip-width apart.',
@@ -359,7 +405,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Quads', 'Glutes'],
     secondaryMuscles: ['Hamstrings', 'Calves'],
-    image: null,
+    image: 'images/exercises/leg-press/0.jpg',
+    images: [
+      'images/exercises/leg-press/0.jpg',
+      'images/exercises/leg-press/1.jpg'
+    ],
     description: 'The leg press allows heavy lower-body loading with less spinal demand than the squat, making it useful for adding quad and glute volume or training around a lower-back limitation.',
     steps: [
       'Sit in the leg press machine with your back flat against the pad.',
@@ -386,7 +436,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Quads', 'Glutes'],
     secondaryMuscles: ['Hamstrings', 'Calves', 'Abs'],
-    image: null,
+    image: 'images/exercises/walking-lunge/0.jpg',
+    images: [
+      'images/exercises/walking-lunge/0.jpg',
+      'images/exercises/walking-lunge/1.jpg'
+    ],
     description: 'The walking lunge trains each leg independently through a full range of motion, building quad and glute strength while also challenging balance and hip stability.',
     steps: [
       'Stand tall with feet together and hands on your hips or holding dumbbells.',
@@ -413,7 +467,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Hamstrings'],
     secondaryMuscles: ['Calves'],
-    image: null,
+    image: 'images/exercises/leg-curl/0.jpg',
+    images: [
+      'images/exercises/leg-curl/0.jpg',
+      'images/exercises/leg-curl/1.jpg'
+    ],
     description: 'The lying leg curl isolates the hamstrings through knee flexion, providing direct stimulus that compound movements like the squat cannot fully replicate.',
     steps: [
       'Lie face-down on the machine with the pad just below your calves.',
@@ -442,7 +500,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Front shoulders', 'Side shoulders'],
     secondaryMuscles: ['Triceps', 'Upper chest', 'Abs'],
-    image: null,
+    image: 'images/exercises/overhead-press/0.jpg',
+    images: [
+      'images/exercises/overhead-press/0.jpg',
+      'images/exercises/overhead-press/1.jpg'
+    ],
     description: 'The overhead press is the primary measure of upper-body pressing strength, building the front and side deltoids and triceps through a full overhead range of motion.',
     steps: [
       'Hold the barbell at shoulder height with an overhand grip just outside shoulder-width.',
@@ -468,7 +530,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Side shoulders'],
     secondaryMuscles: ['Front shoulders', 'Traps'],
-    image: null,
+    image: 'images/exercises/dumbbell-lateral-raise/0.jpg',
+    images: [
+      'images/exercises/dumbbell-lateral-raise/0.jpg',
+      'images/exercises/dumbbell-lateral-raise/1.jpg'
+    ],
     description: 'The lateral raise directly targets the side delts, which are largely responsible for shoulder width and are under-stimulated by most pressing exercises.',
     steps: [
       'Stand holding a dumbbell in each hand at your sides, palms facing in.',
@@ -494,7 +560,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Rear shoulders'],
     secondaryMuscles: ['Upper back', 'Traps'],
-    image: null,
+    image: 'images/exercises/face-pull/0.jpg',
+    images: [
+      'images/exercises/face-pull/0.jpg',
+      'images/exercises/face-pull/1.jpg'
+    ],
     description: 'The face pull targets the rear deltoids and upper back, counterbalancing the pressing work in most programs and improving shoulder health and posture.',
     steps: [
       'Set the cable pulley at upper-chest height and attach a rope.',
@@ -521,7 +591,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Front shoulders', 'Side shoulders'],
     secondaryMuscles: ['Rear shoulders', 'Triceps'],
-    image: null,
+    image: 'images/exercises/arnold-press/0.jpg',
+    images: [
+      'images/exercises/arnold-press/0.jpg',
+      'images/exercises/arnold-press/1.jpg'
+    ],
     description: 'The Arnold press adds a rotation to the standard dumbbell press, hitting all three heads of the deltoid through a wider arc than a conventional press.',
     steps: [
       'Sit on a bench with back support, holding dumbbells in front of you at shoulder height, palms facing you.',
@@ -547,7 +621,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Side shoulders', 'Traps'],
     secondaryMuscles: ['Front shoulders', 'Biceps'],
-    image: null,
+    image: 'images/exercises/upright-row/0.jpg',
+    images: [
+      'images/exercises/upright-row/0.jpg',
+      'images/exercises/upright-row/1.jpg'
+    ],
     description: 'The upright row builds the side deltoids and upper traps by pulling a barbell or dumbbells vertically from hip height to chin height.',
     steps: [
       'Stand holding a barbell with an overhand grip, hands about shoulder-width apart.',
@@ -575,7 +653,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Biceps'],
     secondaryMuscles: ['Forearms'],
-    image: null,
+    image: 'images/exercises/barbell-curl/0.jpg',
+    images: [
+      'images/exercises/barbell-curl/0.jpg',
+      'images/exercises/barbell-curl/1.jpg'
+    ],
     description: 'The barbell curl is the most direct bicep exercise, allowing heavier loading than dumbbell variations because both arms work simultaneously.',
     steps: [
       'Stand holding a barbell with an underhand grip, hands shoulder-width apart.',
@@ -601,7 +683,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Biceps', 'Forearms'],
     secondaryMuscles: ['Front shoulders'],
-    image: null,
+    image: 'images/exercises/hammer-curl/0.jpg',
+    images: [
+      'images/exercises/hammer-curl/0.jpg',
+      'images/exercises/hammer-curl/1.jpg'
+    ],
     description: 'The hammer curl uses a neutral (palms-in) grip to target the brachialis and brachioradialis alongside the biceps, building arm thickness that a standard curl misses.',
     steps: [
       'Stand holding a dumbbell in each hand with palms facing your sides.',
@@ -627,7 +713,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Triceps'],
     secondaryMuscles: ['Forearms'],
-    image: null,
+    image: 'images/exercises/tricep-pushdown/0.jpg',
+    images: [
+      'images/exercises/tricep-pushdown/0.jpg',
+      'images/exercises/tricep-pushdown/1.jpg'
+    ],
     description: 'The tricep pushdown isolates all three heads of the tricep using cable tension, making it one of the most common and effective arm finishing exercises.',
     steps: [
       'Stand at a high cable pulley and grip a straight bar or rope with an overhand grip.',
@@ -654,6 +744,7 @@ const EXERCISES = [
     primaryMuscles: ['Triceps'],
     secondaryMuscles: [],
     image: null,
+    images: [],
     description: 'The skull crusher trains the triceps through elbow extension from a lying position, allowing a large range of motion and heavy loading for upper-arm mass.',
     steps: [
       'Lie on a flat bench holding an EZ-curl bar above your chest, arms straight.',
@@ -679,7 +770,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Biceps'],
     secondaryMuscles: [],
-    image: null,
+    image: 'images/exercises/concentration-curl/0.jpg',
+    images: [
+      'images/exercises/concentration-curl/0.jpg',
+      'images/exercises/concentration-curl/1.jpg'
+    ],
     description: 'The concentration curl isolates the bicep by bracing the elbow against the inner thigh, eliminating body swing and maximising the peak contraction.',
     steps: [
       'Sit on a bench with feet wider than shoulder-width, leaning slightly forward.',
@@ -708,7 +803,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Abs'],
     secondaryMuscles: ['Glutes', 'Front shoulders', 'Lower back'],
-    image: null,
+    image: 'images/exercises/plank/0.jpg',
+    images: [
+      'images/exercises/plank/0.jpg',
+      'images/exercises/plank/1.jpg'
+    ],
     description: 'The plank is a static hold that builds endurance in the entire core, training it as a stabiliser — the same role it plays during heavy compound lifts.',
     steps: [
       'Begin face-down, propped on your forearms with elbows directly under your shoulders.',
@@ -735,7 +834,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Abs'],
     secondaryMuscles: ['Obliques'],
-    image: null,
+    image: 'images/exercises/cable-crunch/0.jpg',
+    images: [
+      'images/exercises/cable-crunch/0.jpg',
+      'images/exercises/cable-crunch/1.jpg'
+    ],
     description: 'The cable crunch allows progressive overload on the abs by using a weighted cable, making it one of the most effective exercises for building ab strength and size.',
     steps: [
       'Kneel in front of a high cable pulley and grip the rope behind your head.',
@@ -762,7 +865,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Abs', 'Hip flexors'],
     secondaryMuscles: ['Obliques', 'Forearms'],
-    image: null,
+    image: 'images/exercises/hanging-leg-raise/0.jpg',
+    images: [
+      'images/exercises/hanging-leg-raise/0.jpg',
+      'images/exercises/hanging-leg-raise/1.jpg'
+    ],
     description: 'The hanging leg raise trains the lower abs and hip flexors through a full range of motion with the added challenge of body stability while hanging.',
     steps: [
       'Hang from a pull-up bar with an overhand grip, arms straight.',
@@ -788,7 +895,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Obliques'],
     secondaryMuscles: ['Abs'],
-    image: null,
+    image: 'images/exercises/russian-twist/0.jpg',
+    images: [
+      'images/exercises/russian-twist/0.jpg',
+      'images/exercises/russian-twist/1.jpg'
+    ],
     description: 'The Russian twist trains the obliques through rotation, strengthening the muscles responsible for twisting movements in sport and daily life.',
     steps: [
       'Sit on the floor with knees bent and feet flat, leaning back slightly so your torso is at about 45°.',
@@ -815,7 +926,11 @@ const EXERCISES = [
     difficulty: 'Advanced',
     primaryMuscles: ['Abs'],
     secondaryMuscles: ['Lower back', 'Front shoulders', 'Triceps'],
-    image: null,
+    image: 'images/exercises/ab-wheel-rollout/0.jpg',
+    images: [
+      'images/exercises/ab-wheel-rollout/0.jpg',
+      'images/exercises/ab-wheel-rollout/1.jpg'
+    ],
     description: 'The ab wheel rollout is one of the hardest core exercises, requiring the abs to resist spinal extension under load through a long lever arm.',
     steps: [
       'Kneel on the floor holding the ab wheel with both hands directly below your shoulders.',
@@ -843,7 +958,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Full body'],
     secondaryMuscles: ['Lats', 'Quads', 'Abs'],
-    image: null,
+    image: 'images/exercises/rowing-machine/0.jpg',
+    images: [
+      'images/exercises/rowing-machine/0.jpg',
+      'images/exercises/rowing-machine/1.jpg'
+    ],
     description: 'The rowing ergometer is a full-body, low-impact cardio tool that works the legs, back and arms in a single coordinated stroke pattern.',
     steps: [
       'Sit with feet strapped in and shins vertical — this is the catch.',
@@ -870,7 +989,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Quads', 'Glutes'],
     secondaryMuscles: ['Hamstrings', 'Calves'],
-    image: null,
+    image: 'images/exercises/cycling/0.jpg',
+    images: [
+      'images/exercises/cycling/0.jpg',
+      'images/exercises/cycling/1.jpg'
+    ],
     description: 'Stationary cycling is a low-impact cardio option that trains the lower body and cardiovascular system with minimal joint stress, suitable for all fitness levels.',
     steps: [
       'Adjust the seat so your knee has a slight bend at the bottom of the pedal stroke.',
@@ -898,6 +1021,7 @@ const EXERCISES = [
     primaryMuscles: ['Full body'],
     secondaryMuscles: ['Calves', 'Abs', 'Front shoulders'],
     image: null,
+    images: [],
     description: 'Jump rope is an efficient, portable cardio exercise that improves cardiovascular fitness, coordination and calf strength in a compact space.',
     steps: [
       'Hold one handle in each hand with the rope behind you.',
@@ -923,7 +1047,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Full body'],
     secondaryMuscles: ['Quads', 'Glutes', 'Hamstrings', 'Calves'],
-    image: null,
+    image: 'images/exercises/treadmill-intervals/0.jpg',
+    images: [
+      'images/exercises/treadmill-intervals/0.jpg',
+      'images/exercises/treadmill-intervals/1.jpg'
+    ],
     description: 'Treadmill interval training alternates between high-intensity running and active recovery, delivering greater cardiovascular adaptations in less time than steady-state running.',
     steps: [
       'Warm up with 3–5 minutes of brisk walking or easy jogging.',
@@ -950,7 +1078,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Glutes', 'Quads'],
     secondaryMuscles: ['Hamstrings', 'Calves', 'Abs'],
-    image: null,
+    image: 'images/exercises/stair-climber/0.jpg',
+    images: [
+      'images/exercises/stair-climber/0.jpg',
+      'images/exercises/stair-climber/1.jpg'
+    ],
     description: 'The stair climber delivers a low-impact cardiovascular workout with a strong emphasis on the glutes and quads, burning a high number of calories relative to the effort level.',
     steps: [
       'Step onto the machine and set your desired speed.',
@@ -979,7 +1111,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Forearms', 'Traps'],
     secondaryMuscles: ['Abs', 'Glutes', 'Front shoulders'],
-    image: null,
+    image: 'images/exercises/farmers-carry/0.jpg',
+    images: [
+      'images/exercises/farmers-carry/0.jpg',
+      'images/exercises/farmers-carry/1.jpg'
+    ],
     description: "The farmer's carry builds grip strength, trap size and core stability by walking a set distance or time while holding heavy implements at your sides.",
     steps: [
       'Stand between two equal-weight implements and hinge to pick them up.',
@@ -1006,7 +1142,11 @@ const EXERCISES = [
     difficulty: 'Intermediate',
     primaryMuscles: ['Glutes', 'Hamstrings'],
     secondaryMuscles: ['Lower back', 'Abs', 'Front shoulders'],
-    image: null,
+    image: 'images/exercises/kettlebell-swing/0.jpg',
+    images: [
+      'images/exercises/kettlebell-swing/0.jpg',
+      'images/exercises/kettlebell-swing/1.jpg'
+    ],
     description: 'The kettlebell swing is an explosive hip-hinge movement that trains the posterior chain and cardiovascular system simultaneously, making it one of the most efficient full-body exercises.',
     steps: [
       'Stand with feet shoulder-width apart, kettlebell on the floor just in front of you.',
@@ -1034,6 +1174,7 @@ const EXERCISES = [
     primaryMuscles: ['Full body'],
     secondaryMuscles: ['Chest', 'Quads', 'Abs', 'Front shoulders'],
     image: null,
+    images: [],
     description: 'The burpee combines a squat, plank, push-up and jump into one continuous movement, making it an extremely effective conditioning exercise with no equipment required.',
     steps: [
       'Stand with feet shoulder-width apart.',
@@ -1060,7 +1201,11 @@ const EXERCISES = [
     difficulty: 'Advanced',
     primaryMuscles: ['Full body'],
     secondaryMuscles: ['Front shoulders', 'Abs', 'Glutes', 'Quads'],
-    image: null,
+    image: 'images/exercises/turkish-get-up/0.jpg',
+    images: [
+      'images/exercises/turkish-get-up/0.jpg',
+      'images/exercises/turkish-get-up/1.jpg'
+    ],
     description: 'The Turkish get-up is a slow, deliberate movement that takes you from lying to standing while holding a weight overhead, training shoulder stability, core strength and total-body coordination.',
     steps: [
       'Lie on your back holding a kettlebell above your right shoulder, right knee bent, left arm out to the side.',
@@ -1088,7 +1233,11 @@ const EXERCISES = [
     difficulty: 'Beginner',
     primaryMuscles: ['Abs', 'Hip flexors'],
     secondaryMuscles: ['Front shoulders', 'Chest', 'Quads'],
-    image: null,
+    image: 'images/exercises/mountain-climber/0.jpg',
+    images: [
+      'images/exercises/mountain-climber/0.jpg',
+      'images/exercises/mountain-climber/1.jpg'
+    ],
     description: 'Mountain climbers combine a plank hold with alternating knee drives, training the core and hip flexors while also elevating the heart rate for a conditioning effect.',
     steps: [
       'Start in a high plank with hands directly below your shoulders and body in a straight line.',

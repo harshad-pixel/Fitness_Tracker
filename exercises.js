@@ -90,12 +90,19 @@ function exBuildCard(ex) {
   card.className = 'ex-card';
   card.setAttribute('aria-label', ex.name);
 
-  // Image or grey placeholder
+  // Image (with lazy loading + error fallback) or grey placeholder
   if (ex.image) {
     var img = document.createElement('img');
-    img.src       = ex.image;
-    img.alt       = ex.name;
-    img.className = 'ex-card-img';
+    img.src     = ex.image;
+    img.alt     = ex.name;
+    img.className  = 'ex-card-img';
+    img.loading    = 'lazy';
+    // On error, replace the broken image with the grey placeholder div
+    img.addEventListener('error', function () {
+      var ph = document.createElement('div');
+      ph.className = 'ex-card-img-placeholder';
+      card.replaceChild(ph, img);
+    });
     card.appendChild(img);
   } else {
     var placeholder = document.createElement('div');
@@ -140,13 +147,25 @@ function exOpenModal(ex) {
   var body = document.getElementById('ex-modal-body');
   body.innerHTML = '';
 
-  // Image or placeholder
-  if (ex.image) {
-    var img = document.createElement('img');
-    img.src       = ex.image;
-    img.alt       = ex.name;
-    img.className = 'ex-modal-image';
-    body.appendChild(img);
+  // Show all images if present, otherwise a single grey placeholder.
+  // Each image gets lazy loading and an error fallback to the placeholder.
+  var imageList = (ex.images && ex.images.length) ? ex.images : [];
+
+  if (imageList.length > 0) {
+    imageList.forEach(function (src) {
+      var img = document.createElement('img');
+      img.src       = src;
+      img.alt       = ex.name;
+      img.className = 'ex-modal-image';
+      img.loading   = 'lazy';
+      // On error swap the broken img for a placeholder div
+      img.addEventListener('error', function () {
+        var ph = document.createElement('div');
+        ph.className = 'ex-modal-img-placeholder';
+        body.replaceChild(ph, img);
+      });
+      body.appendChild(img);
+    });
   } else {
     var imgPh = document.createElement('div');
     imgPh.className = 'ex-modal-img-placeholder';
