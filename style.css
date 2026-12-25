@@ -962,3 +962,120 @@ select:focus {
 }
 
 .auth-pw-toggle:hover { background: #ebf8ff; }
+
+/* =============================================================
+   Muscle Guide & Warm-up / Stretching  (all classes prefixed "ex-")
+   ============================================================= */
+
+/* Section heading for each muscle group */
+.ex-muscle-group-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0 0 0.85rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.ex-muscle-group-section + .ex-muscle-group-section {
+  margin-top: 1.5rem;
+}
+
+/* Clickable exercise buttons inside the Muscle Guide modal */
+.ex-muscle-exercise-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.ex-muscle-exercise-btn {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #ebf8ff;
+  color: #2b6cb0;
+  border: 1px solid #bee3f8;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.ex-muscle-exercise-btn:hover,
+.ex-muscle-exercise-btn:focus-visible {
+  background: #bee3f8;
+  border-color: #90cdf4;
+  outline: none;
+}
+
+.ex-muscle-empty {
+  font-size: 0.85rem;
+  color: #a0aec0;
+  font-style: italic;
+}
+
+/* Warm-up badge accent for timing */
+.ex-badge-before {
+  background: #ebf8ff;
+  color: #2b6cb0;
+}
+
+.ex-badge-after {
+  background: #e6fffa;
+  color: #285e61;
+}
+
+/* Numbered steps inside the Warm-up & Stretching modal */
+.ex-warmup-steps {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ex-warmup-step {
+  font-size: 0.9rem;
+  color: #2d3748;
+  line-height: 1.45;
+}
+
+.ex-warmup-step-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.ex-warmup-step-name {
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.ex-warmup-step-detail {
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #edf2f7;
+  color: #4a5568;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+}
+
+.ex-warmup-step-cue {
+  font-size: 0.85rem;
+  color: #4a5568;
+  margin-top: 0.15rem;
+}
+
+/* Caution line at the bottom of the Warm-up modal */
+.ex-caution {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #9b2c2c;
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  margin-top: 1rem;
+}

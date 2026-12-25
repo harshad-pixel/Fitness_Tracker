@@ -1,269 +1,275 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Workout Tracker</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
 
-<!-- ===================== APP SHELL ===================== -->
-<!-- Always visible — no login wall. Auth is a popup for protected pages. -->
-<div id="appScreen">
+  <!-- ===================== APP SHELL ===================== -->
+  <!-- Always visible — no login wall. Auth is a popup for protected pages. -->
+  <div id="appScreen">
 
-  <!-- ---- Top bar ---- -->
-  <header id="topBar">
-    <div class="topbar-left">
-      <span class="app-name">Workout Tracker</span>
-      <nav class="topbar-nav">
-        <a href="#home"     class="topbar-link">Home</a>
-        <a href="#log"      class="topbar-link">Workouts</a>
-        <a href="#progress" class="topbar-link">Progress</a>
-        <a href="#help"     class="topbar-link">Help</a>
-      </nav>
-    </div>
-
-    <!-- Right corner: "Log in" button (logged out) OR profile dropdown (logged in) -->
-    <div class="topbar-profile">
-
-      <!-- Shown when logged out -->
-      <button type="button" id="topbarLoginBtn" class="btn-topbar-login">Log in</button>
-
-      <!-- Shown when logged in -->
-      <button type="button" id="profileBtn" class="btn-profile" aria-expanded="false" hidden>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
-        Profile
-      </button>
-      <div id="profileDropdown" class="profile-dropdown" hidden>
-        <span id="userEmail" class="dropdown-email"></span>
-        <hr class="dropdown-divider" />
-        <button type="button" class="btn-logout" id="logoutBtn">Log out</button>
+    <!-- ---- Top bar ---- -->
+    <header id="topBar">
+      <div class="topbar-left">
+        <span class="app-name">Workout Tracker</span>
+        <nav class="topbar-nav">
+          <a href="#home" class="topbar-link">Home</a>
+          <a href="#log" class="topbar-link">Workouts</a>
+          <a href="#progress" class="topbar-link">Progress</a>
+          <a href="#help" class="topbar-link">Help</a>
+        </nav>
       </div>
 
-    </div>
-  </header>
+      <!-- Right corner: "Log in" button (logged out) OR profile dropdown (logged in) -->
+      <div class="topbar-profile">
 
-  <!-- ---- Page body: sidebar + main ---- -->
-  <div id="pageBody">
+        <!-- Shown when logged out -->
+        <button type="button" id="topbarLoginBtn" class="btn-topbar-login">Log in</button>
 
-    <!-- Left sidebar -->
-    <nav id="sidebar">
-      <a href="#log"       class="sidebar-link" data-page="log">Log workout</a>
-      <a href="#today"     class="sidebar-link" data-page="today">Today</a>
-      <a href="#history"   class="sidebar-link" data-page="history">History</a>
-      <a href="#exercises" class="sidebar-link" data-page="exercises">Exercises</a>
-      <a href="#settings"  class="sidebar-link" data-page="settings">Settings</a>
-    </nav>
+        <!-- Shown when logged in -->
+        <button type="button" id="profileBtn" class="btn-profile" aria-expanded="false" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+          Profile
+        </button>
+        <div id="profileDropdown" class="profile-dropdown" hidden>
+          <span id="userEmail" class="dropdown-email"></span>
+          <hr class="dropdown-divider" />
+          <button type="button" class="btn-logout" id="logoutBtn">Log out</button>
+        </div>
 
-    <!-- Main scrollable content -->
-    <main id="mainContent">
+      </div>
+    </header>
 
-      <!-- == Log workout == -->
-      <section id="page-log" class="page" data-page="log" hidden>
-        <div class="log-layout">
+    <!-- ---- Page body: sidebar + main ---- -->
+    <div id="pageBody">
 
-          <!-- Form column -->
-          <div class="log-form-col">
-            <h1>Log Workout</h1>
-            <form id="workoutForm" novalidate>
+      <!-- Left sidebar -->
+      <nav id="sidebar">
+        <a href="#log" class="sidebar-link" data-page="log">Log workout</a>
+        <a href="#today" class="sidebar-link" data-page="today">Today</a>
+        <a href="#history" class="sidebar-link" data-page="history">History</a>
+        <a href="#exercises" class="sidebar-link" data-page="exercises">Exercises</a>
+        <a href="#settings" class="sidebar-link" data-page="settings">Settings</a>
+      </nav>
 
-              <div class="form-group">
-                <label for="category">Category</label>
-                <select id="category">
-                  <option value="">Select category</option>
-                  <option value="Chest">Chest</option>
-                  <option value="Back">Back</option>
-                  <option value="Legs">Legs</option>
-                  <option value="Shoulders">Shoulders</option>
-                  <option value="Arms">Arms</option>
-                  <option value="Core">Core</option>
-                  <option value="Cardio">Cardio</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
+      <!-- Main scrollable content -->
+      <main id="mainContent">
 
-              <div class="form-group">
-                <label for="exerciseName">Exercise</label>
-                <input type="text" id="exerciseName" placeholder="e.g. Bench Press" />
-              </div>
+        <!-- == Log workout == -->
+        <section id="page-log" class="page" data-page="log" hidden>
+          <div class="log-layout">
 
-              <div class="form-group">
-                <label for="unit">Unit</label>
-                <select id="unit">
-                  <option value="kg">kg</option>
-                  <option value="lbs">lbs</option>
-                </select>
-              </div>
+            <!-- Form column -->
+            <div class="log-form-col">
+              <h1>Log Workout</h1>
+              <form id="workoutForm" novalidate>
 
-              <div class="form-group">
-                <label for="numSets">Sets</label>
-                <input type="number" id="numSets" value="1" min="1" max="20" />
-              </div>
+                <div class="form-group">
+                  <label for="category">Category</label>
+                  <select id="category">
+                    <option value="">Select category</option>
+                    <option value="Chest">Chest</option>
+                    <option value="Back">Back</option>
+                    <option value="Legs">Legs</option>
+                    <option value="Shoulders">Shoulders</option>
+                    <option value="Arms">Arms</option>
+                    <option value="Core">Core</option>
+                    <option value="Cardio">Cardio</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
 
-              <div id="setsContainer"></div>
+                <div class="form-group">
+                  <label for="exerciseName">Exercise</label>
+                  <input type="text" id="exerciseName" placeholder="e.g. Bench Press" />
+                </div>
 
-              <p class="error-msg" id="errorMsg"></p>
+                <div class="form-group">
+                  <label for="unit">Unit</label>
+                  <select id="unit">
+                    <option value="kg">kg</option>
+                    <option value="lbs">lbs</option>
+                  </select>
+                </div>
 
-              <button type="submit" class="btn-save" id="submitBtn">Save</button>
-              <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+                <div class="form-group">
+                  <label for="numSets">Sets</label>
+                  <input type="number" id="numSets" value="1" min="1" max="20" />
+                </div>
 
-            </form>
-          </div><!-- /log-form-col -->
+                <div id="setsContainer"></div>
 
-          <!-- Today's entries column -->
-          <div class="log-today-col">
-            <h2>Today's workouts</h2>
-            <div id="todayInLog"></div>
+                <p class="error-msg" id="errorMsg"></p>
+
+                <button type="submit" class="btn-save" id="submitBtn">Save</button>
+                <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+
+              </form>
+            </div><!-- /log-form-col -->
+
+            <!-- Today's entries column -->
+            <div class="log-today-col">
+              <h2>Today's workouts</h2>
+              <div id="todayInLog"></div>
+            </div>
+
+          </div><!-- /log-layout -->
+        </section>
+
+        <!-- == Today == -->
+        <section id="page-today" class="page" data-page="today" hidden>
+          <h1>Today</h1>
+          <div id="entryListToday"></div>
+        </section>
+
+        <!-- == History == -->
+        <section id="page-history" class="page" data-page="history" hidden>
+          <h1>History</h1>
+          <div id="entryList"></div>
+        </section>
+
+        <!-- == Placeholder pages == -->
+        <section id="page-home" class="page" data-page="home" hidden>
+          <h1>Home</h1>
+          <p class="coming-soon">Coming soon</p>
+        </section>
+
+        <section id="page-progress" class="page" data-page="progress" hidden>
+          <h1>Progress</h1>
+          <p class="coming-soon">Coming soon</p>
+        </section>
+
+        <!-- == Exercises == -->
+        <section id="page-exercises" class="page" data-page="exercises" hidden>
+          <h1>Exercises</h1>
+
+          <div class="ex-tabs" role="tablist">
+            <button class="ex-tab active" data-tab="library" role="tab" aria-selected="true">Exercise Library</button>
+            <button class="ex-tab" data-tab="planners" role="tab" aria-selected="false">Weekly Planners</button>
+            <button class="ex-tab" data-tab="muscles" role="tab" aria-selected="false">Muscle Guide</button>
+            <button class="ex-tab" data-tab="warmup" role="tab" aria-selected="false">Warm-up &amp; Stretching</button>
           </div>
 
-        </div><!-- /log-layout -->
-      </section>
-
-      <!-- == Today == -->
-      <section id="page-today" class="page" data-page="today" hidden>
-        <h1>Today</h1>
-        <div id="entryListToday"></div>
-      </section>
-
-      <!-- == History == -->
-      <section id="page-history" class="page" data-page="history" hidden>
-        <h1>History</h1>
-        <div id="entryList"></div>
-      </section>
-
-      <!-- == Placeholder pages == -->
-      <section id="page-home" class="page" data-page="home" hidden>
-        <h1>Home</h1>
-        <p class="coming-soon">Coming soon</p>
-      </section>
-
-      <section id="page-progress" class="page" data-page="progress" hidden>
-        <h1>Progress</h1>
-        <p class="coming-soon">Coming soon</p>
-      </section>
-
-      <!-- == Exercises == -->
-      <section id="page-exercises" class="page" data-page="exercises" hidden>
-        <h1>Exercises</h1>
-
-        <div class="ex-tabs" role="tablist">
-          <button class="ex-tab active" data-tab="library"  role="tab" aria-selected="true">Exercise Library</button>
-          <button class="ex-tab"        data-tab="planners" role="tab" aria-selected="false">Weekly Planners</button>
-          <button class="ex-tab"        data-tab="muscles"  role="tab" aria-selected="false">Muscle Guide</button>
-          <button class="ex-tab"        data-tab="warmup"   role="tab" aria-selected="false">Warm-up &amp; Stretching</button>
-        </div>
-
-        <div class="ex-panel" id="ex-panel-library">
-          <div class="ex-type-tabs" role="tablist">
-            <button class="ex-type-tab active" data-type="Chest"     role="tab" aria-selected="true">Chest</button>
-            <button class="ex-type-tab"        data-type="Back"      role="tab" aria-selected="false">Back</button>
-            <button class="ex-type-tab"        data-type="Legs"      role="tab" aria-selected="false">Legs</button>
-            <button class="ex-type-tab"        data-type="Shoulders" role="tab" aria-selected="false">Shoulders</button>
-            <button class="ex-type-tab"        data-type="Arms"      role="tab" aria-selected="false">Arms</button>
-            <button class="ex-type-tab"        data-type="Core"      role="tab" aria-selected="false">Core</button>
-            <button class="ex-type-tab"        data-type="Cardio"    role="tab" aria-selected="false">Cardio</button>
-            <button class="ex-type-tab"        data-type="Other"     role="tab" aria-selected="false">Other</button>
+          <div class="ex-panel" id="ex-panel-library">
+            <div class="ex-type-tabs" role="tablist">
+              <button class="ex-type-tab active" data-type="Chest" role="tab" aria-selected="true">Chest</button>
+              <button class="ex-type-tab" data-type="Back" role="tab" aria-selected="false">Back</button>
+              <button class="ex-type-tab" data-type="Legs" role="tab" aria-selected="false">Legs</button>
+              <button class="ex-type-tab" data-type="Shoulders" role="tab" aria-selected="false">Shoulders</button>
+              <button class="ex-type-tab" data-type="Arms" role="tab" aria-selected="false">Arms</button>
+              <button class="ex-type-tab" data-type="Core" role="tab" aria-selected="false">Core</button>
+              <button class="ex-type-tab" data-type="Cardio" role="tab" aria-selected="false">Cardio</button>
+              <button class="ex-type-tab" data-type="Other" role="tab" aria-selected="false">Other</button>
+            </div>
+            <div class="ex-grid" id="ex-grid"></div>
           </div>
-          <div class="ex-grid" id="ex-grid"></div>
-        </div>
 
-        <div class="ex-panel" id="ex-panel-planners" hidden>
-          <!-- Plan cards injected by exercises.js -->
-          <div class="ex-grid" id="ex-plans-grid"></div>
-        </div>
-        <div class="ex-panel" id="ex-panel-muscles"  hidden><p class="coming-soon">Coming soon</p></div>
-        <div class="ex-panel" id="ex-panel-warmup"   hidden><p class="coming-soon">Coming soon</p></div>
+          <div class="ex-panel" id="ex-panel-planners" hidden>
+            <!-- Plan cards injected by exercises.js -->
+            <div class="ex-grid" id="ex-plans-grid"></div>
+          </div>
+          <div class="ex-panel" id="ex-panel-muscles" hidden>
+            <!-- Muscle guide groups injected by exercises.js -->
+            <div id="ex-muscles-container"></div>
+          </div>
+          <div class="ex-panel" id="ex-panel-warmup" hidden>
+            <!-- Warm-up & stretching cards injected by exercises.js -->
+            <div class="ex-grid" id="ex-warmup-grid"></div>
+          </div>
 
-        <p class="ex-disclaimer">General information only, not medical advice.</p>
-      </section>
+          <p class="ex-disclaimer">General information only, not medical advice.</p>
+        </section>
 
-      <section id="page-settings" class="page" data-page="settings" hidden>
-        <h1>Settings</h1>
-        <p class="coming-soon">Coming soon</p>
-      </section>
+        <section id="page-settings" class="page" data-page="settings" hidden>
+          <h1>Settings</h1>
+          <p class="coming-soon">Coming soon</p>
+        </section>
 
-      <section id="page-help" class="page" data-page="help" hidden>
-        <h1>Help</h1>
-        <p class="coming-soon">Coming soon</p>
-      </section>
+        <section id="page-help" class="page" data-page="help" hidden>
+          <h1>Help</h1>
+          <p class="coming-soon">Coming soon</p>
+        </section>
 
-    </main><!-- /mainContent -->
-  </div><!-- /pageBody -->
+      </main><!-- /mainContent -->
+    </div><!-- /pageBody -->
 
-</div><!-- /appScreen -->
+  </div><!-- /appScreen -->
 
-<!-- ===================== AUTH POPUP ===================== -->
-<!--
+  <!-- ===================== AUTH POPUP ===================== -->
+  <!--
   Shown as a centered overlay when a logged-out user navigates to a
   protected page (#log, #today, #history) or clicks "Log in" in the top bar.
   The full app layout stays visible behind it.
 -->
-<div id="authModal" class="auth-backdrop" hidden
-     role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div id="authModal" class="auth-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
 
-  <div class="auth-box">
+    <div class="auth-box">
 
-    <!-- Close button -->
-    <button type="button" class="auth-close" id="authModalClose" aria-label="Close">&times;</button>
+      <!-- Close button -->
+      <button type="button" class="auth-close" id="authModalClose" aria-label="Close">&times;</button>
 
-    <!-- Header -->
-    <div class="auth-header">
-      <div class="app-name" id="authModalTitle">Workout Tracker</div>
-      <p class="auth-tagline">Log in to track your workouts</p>
-    </div>
-
-    <!-- Mode toggle: Log in / Sign up -->
-    <div class="auth-toggle" role="group" aria-label="Choose mode">
-      <button type="button" class="auth-toggle-btn active" id="authModeLogin">Log in</button>
-      <button type="button" class="auth-toggle-btn"        id="authModeSignup">Sign up</button>
-    </div>
-
-    <!-- Fields -->
-    <div class="form-group">
-      <label for="authEmail">Email</label>
-      <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" />
-    </div>
-
-    <div class="form-group">
-      <label for="authPassword">Password</label>
-      <!-- Password field + show/hide button sit side by side -->
-      <div class="auth-pw-row">
-        <input type="password" id="authPassword" placeholder="Password"
-               autocomplete="current-password" />
-        <button type="button" class="auth-pw-toggle" id="authPwToggle"
-                aria-label="Show password">Show</button>
+      <!-- Header -->
+      <div class="auth-header">
+        <div class="app-name" id="authModalTitle">Workout Tracker</div>
+        <p class="auth-tagline">Log in to track your workouts</p>
       </div>
+
+      <!-- Mode toggle: Log in / Sign up -->
+      <div class="auth-toggle" role="group" aria-label="Choose mode">
+        <button type="button" class="auth-toggle-btn active" id="authModeLogin">Log in</button>
+        <button type="button" class="auth-toggle-btn" id="authModeSignup">Sign up</button>
+      </div>
+
+      <!-- Fields -->
+      <div class="form-group">
+        <label for="authEmail">Email</label>
+        <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" />
+      </div>
+
+      <div class="form-group">
+        <label for="authPassword">Password</label>
+        <!-- Password field + show/hide button sit side by side -->
+        <div class="auth-pw-row">
+          <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password" />
+          <button type="button" class="auth-pw-toggle" id="authPwToggle" aria-label="Show password">Show</button>
+        </div>
+      </div>
+
+      <!-- Error / info message -->
+      <p class="error-msg" id="authMsg"></p>
+
+      <!-- Primary action button — label changes with the mode toggle -->
+      <button type="button" class="btn-save" id="authSubmitBtn">Log in</button>
+
     </div>
-
-    <!-- Error / info message -->
-    <p class="error-msg" id="authMsg"></p>
-
-    <!-- Primary action button — label changes with the mode toggle -->
-    <button type="button" class="btn-save" id="authSubmitBtn">Log in</button>
-
   </div>
-</div>
 
-<!-- ===================== EXERCISE DETAIL MODAL ===================== -->
-<div id="ex-modal" class="ex-modal-backdrop" hidden
-     aria-modal="true" role="dialog" aria-labelledby="ex-modal-name">
-  <div class="ex-modal-box">
-    <button type="button" class="ex-modal-close" id="ex-modal-close" aria-label="Close">&times;</button>
-    <div class="ex-modal-body" id="ex-modal-body"></div>
+  <!-- ===================== EXERCISE DETAIL MODAL ===================== -->
+  <div id="ex-modal" class="ex-modal-backdrop" hidden aria-modal="true" role="dialog" aria-labelledby="ex-modal-name">
+    <div class="ex-modal-box">
+      <button type="button" class="ex-modal-close" id="ex-modal-close" aria-label="Close">&times;</button>
+      <div class="ex-modal-body" id="ex-modal-body"></div>
+    </div>
   </div>
-</div>
 
-<!-- Supabase JS v2 (UMD build — exposes window.supabase) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="exercises-data.js"></script>
-<script src="plans-data.js"></script>
-<script src="exercises.js"></script>
-<script src="app.js"></script>
+  <!-- Supabase JS v2 (UMD build — exposes window.supabase) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="exercises-data.js"></script>
+  <script src="plans-data.js"></script>
+  <script src="muscles-data.js"></script>
+  <script src="warmups-data.js"></script>
+  <script src="exercises.js"></script>
+  <script src="app.js"></script>
 </body>
+
 </html>
