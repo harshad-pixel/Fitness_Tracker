@@ -39,7 +39,7 @@ var currentUser = null;
 function navigateTo(page) {
   // Fall back to a safe default for unknown or empty hashes
   if (PAGE_IDS.indexOf(page) === -1) {
-    page = 'home';
+    page = 'exercises';
   }
 
   // If the requested page is protected and there is no session, intercept:
@@ -374,8 +374,8 @@ supabaseClient.auth.onAuthStateChange(function (event, session) {
   var hash = location.hash.replace('#', '');
 
   if (!hash) {
-    // No hash: always open Home
-    navigateTo('home');
+    // No hash: always open Exercises
+    navigateTo('exercises');
   } else {
     // Hash present — navigateTo handles the protected-page check
     navigateTo(hash);

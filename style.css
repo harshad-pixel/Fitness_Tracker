@@ -25,7 +25,7 @@ a {
 
 /* -- Top bar -- */
 #topBar {
-  position: fixed;
+  position: relative;
   top: 0;
   left: 0;
   right: 0;
@@ -46,25 +46,32 @@ a {
 }
 
 .app-name {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: bolder;
   color: #2d3748;
   white-space: nowrap;
 }
 
 .topbar-nav {
   display: flex;
-  gap: 1.25rem;
+  gap: 1rem;
+  padding: 0.5rem;
 }
 
 .topbar-link {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #4a5568;
-  transition: color 0.15s;
+  color: #000000;
+  background-color: #d1e5ff;
+  padding: 0.3rem 1rem;
+  border-radius: 8px;
+  transition: background 0.15s;
 }
 
-.topbar-link:hover { color: #2b6cb0; }
+.topbar-link:hover { 
+  color: #000000;
+  background-color: #a1caff;
+ }
 
 /* Profile button + dropdown */
 .topbar-profile {
@@ -507,7 +514,7 @@ select:focus {
 .ex-grid {
   display: grid;
   /* Responsive: fills available width, min card width 11rem */
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
   gap: 1.25rem;
   margin-bottom: 2rem;
 }
@@ -639,7 +646,7 @@ select:focus {
 /* Sections inside the modal body */
 .ex-modal-image {
   width: 100%;
-  aspect-ratio: 16 / 7;
+  /* aspect-ratio: 16 ; */
   object-fit: cover;
   border-radius: 8px;
   margin-bottom: 1.25rem;
