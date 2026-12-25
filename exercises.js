@@ -289,3 +289,194 @@ exShowTab('library');
 
 // Render Chest cards by default (matches the active type tab in the HTML).
 exRenderGrid('Chest');
+
+// Render the Weekly Planners grid (hidden until the tab is clicked).
+plRenderGrid();
+
+// =============================================================
+// -- Weekly Planners --
+// =============================================================
+
+// Render all plan cards into #ex-plans-grid.
+// Depends on the global PLANS array from plans-data.js.
+function plRenderGrid() {
+  var grid = document.getElementById('ex-plans-grid');
+  if (!grid) { return; }
+  grid.innerHTML = '';
+
+  PLANS.forEach(function (plan) {
+    grid.appendChild(plBuildCard(plan));
+  });
+}
+
+// Build and return one plan card <button> element.
+// Reuses .ex-card, .ex-card-body from the exercise card styles.
+function plBuildCard(plan) {
+  var card = document.createElement('button');
+  card.type      = 'button';
+  card.className = 'ex-card';
+  card.setAttribute('aria-label', plan.name);
+
+  // Gradient header (replaces the image area used by exercise cards)
+  var header = document.createElement('div');
+  header.className        = 'ex-plan-card-header';
+  header.style.background = plan.color;
+
+  var headerTitle = document.createElement('div');
+  headerTitle.className   = 'ex-plan-card-header-title';
+  headerTitle.textContent = plan.name;
+  header.appendChild(headerTitle);
+  card.appendChild(header);
+
+  // Text body: summary + badges
+  var body = document.createElement('div');
+  body.className = 'ex-card-body';
+
+  var summary = document.createElement('div');
+  summary.className   = 'ex-plan-summary';
+  summary.textContent = plan.summary;
+  body.appendChild(summary);
+
+  // Badges: days per week, level, goal
+  var badges = document.createElement('div');
+  badges.className = 'ex-plan-badges';
+
+  [
+    plan.daysPerWeek + ' days/week',
+    plan.level,
+    plan.goal
+  ].forEach(function (label) {
+    var badge = document.createElement('span');
+    badge.className   = 'ex-plan-badge';
+    badge.textContent = label;
+    badges.appendChild(badge);
+  });
+
+  body.appendChild(badges);
+  card.appendChild(body);
+
+  // Open the shared modal on click
+  card.addEventListener('click', function () { plOpenModal(plan); });
+
+  return card;
+}
+
+// Open the shared exercise modal populated with plan data.
+// Uses the same two-column layout: left = gradient banner, right = all details.
+function plOpenModal(plan) {
+  var body = document.getElementById('ex-modal-body');
+  body.innerHTML = '';
+
+  // -- Left column: gradient colour panel (no images for plans) --
+  var leftCol = document.createElement('div');
+  leftCol.className        = 'ex-modal-left';
+  leftCol.style.background = plan.color;
+  leftCol.style.justifyContent = 'center';
+  leftCol.style.alignItems     = 'center';
+
+  var leftTitle = document.createElement('div');
+  leftTitle.style.cssText = 'color:#fff;font-size:1.1rem;font-weight:700;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,0.3);padding:1rem;line-height:1.4;';
+  leftTitle.textContent   = plan.name;
+  leftCol.appendChild(leftTitle);
+
+  // -- Right column: all text data --
+  var rightCol = document.createElement('div');
+  rightCol.className = 'ex-modal-right';
+
+  // Name
+  var nameEl = document.createElement('h2');
+  nameEl.id          = 'ex-modal-name';
+  nameEl.className   = 'ex-modal-name';
+  nameEl.textContent = plan.name;
+  rightCol.appendChild(nameEl);
+
+  // Meta: days, level, goal, best for
+  var meta = document.createElement('div');
+  meta.className = 'ex-modal-meta';
+  meta.innerHTML =
+    'Days/week: <span>' + plan.daysPerWeek + '</span>' +
+    '&nbsp;&nbsp;Level: <span>' + plan.level + '</span>' +
+    '&nbsp;&nbsp;Goal: <span>' + plan.goal + '</span>';
+  rightCol.appendChild(meta);
+
+  var bestFor = document.createElement('p');
+  bestFor.className   = 'ex-modal-desc';
+  bestFor.textContent = 'Best for: ' + plan.bestFor;
+  rightCol.appendChild(bestFor);
+
+  // Summary
+  exModalSection(rightCol, 'Overview', plan.summary, 'desc');
+
+  // Pros
+  exModalSection(rightCol, 'Pros', plan.pros, 'ul');
+
+  // Cons
+  exModalSection(rightCol, 'Cons', plan.cons, 'ul');
+
+  // Week table
+  var tableHeading = document.createElement('div');
+  tableHeading.className   = 'ex-modal-section-title';
+  tableHeading.textContent = 'Weekly schedule';
+  rightCol.appendChild(tableHeading);
+
+  var table = document.createElement('table');
+  table.className = 'ex-plan-table';
+
+  // Header row
+  var thead = document.createElement('thead');
+  thead.innerHTML = '<tr><th>Day</th><th>Focus</th><th>Exercises</th></tr>';
+  table.appendChild(thead);
+
+  var tbody = document.createElement('tbody');
+  plan.week.forEach(function (dayObj) {
+    var tr = document.createElement('tr');
+    var isRest = dayObj.focus === 'Rest';
+    if (isRest) { tr.className = 'rest-row'; }
+
+    // Day cell
+    var tdDay = document.createElement('td');
+    tdDay.textContent = dayObj.day;
+    tr.appendChild(tdDay);
+
+    // Focus cell
+    var tdFocus = document.createElement('td');
+    tdFocus.textContent = dayObj.focus;
+    tr.appendChild(tdFocus);
+
+    // Exercises cell
+    var tdEx = document.createElement('td');
+    if (isRest || dayObj.exercises.length === 0) {
+      tdEx.textContent = 'Rest';
+    } else {
+      var ul = document.createElement('ul');
+      ul.className = 'ex-plan-exercise-list';
+      dayObj.exercises.forEach(function (ex) {
+        var li = document.createElement('li');
+        li.textContent = ex.name + ' — ' + ex.sets + ' x ' + ex.reps;
+        ul.appendChild(li);
+      });
+      tdEx.appendChild(ul);
+    }
+    tr.appendChild(tdEx);
+
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  rightCol.appendChild(table);
+
+  // Disclaimer note
+  var note = document.createElement('p');
+  note.className   = 'ex-plan-note';
+  note.textContent = 'General guidance only. Adjust to your level and recovery.';
+  rightCol.appendChild(note);
+
+  body.appendChild(leftCol);
+  body.appendChild(rightCol);
+
+  // Show the modal and lock page scroll
+  var modal = document.getElementById('ex-modal');
+  modal.removeAttribute('hidden');
+  document.body.style.overflow = 'hidden';
+
+  document.getElementById('ex-modal-close').focus();
+}

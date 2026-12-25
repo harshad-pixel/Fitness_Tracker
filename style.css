@@ -600,6 +600,103 @@ select:focus {
   border-top: 1px solid #e2e8f0;
 }
 
+/* =============================================================
+   Weekly Planners  (reuses ex-card, ex-grid, ex-modal; adds plan-specific styles)
+   ============================================================= */
+
+/* Gradient header on each plan card */
+.ex-plan-card-header {
+  height: 5rem;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.6rem 0.75rem;
+}
+
+.ex-plan-card-header-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  line-height: 1.2;
+}
+
+/* Summary line and badges inside the card body */
+.ex-plan-summary {
+  font-size: 0.8rem;
+  color: #718096;
+  line-height: 1.4;
+  margin-bottom: 0.6rem;
+}
+
+.ex-plan-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.ex-plan-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  background: #edf2f7;
+  color: #4a5568;
+}
+
+/* -- Plan modal week table -- */
+.ex-plan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+
+.ex-plan-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #718096;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.ex-plan-table td {
+  padding: 0.5rem;
+  vertical-align: top;
+  border-bottom: 1px solid #e2e8f0;
+  color: #2d3748;
+}
+
+/* Rest day rows are muted */
+.ex-plan-table tr.rest-row td {
+  color: #a0aec0;
+  font-style: italic;
+}
+
+.ex-plan-exercise-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ex-plan-exercise-list li {
+  font-size: 0.82rem;
+  color: #4a5568;
+  line-height: 1.6;
+}
+
+/* Plan note at the bottom of the modal */
+.ex-plan-note {
+  font-size: 0.75rem;
+  color: #a0aec0;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+}
+
 /* -- Exercise detail modal -- */
 .ex-modal-backdrop {
   position: fixed;
@@ -650,7 +747,7 @@ select:focus {
 /* Two-column body injected by exercises.js */
 .ex-modal-body {
   display: grid;
-  grid-template-columns: 21rem 1fr;  /* fixed image column, text takes the rest */
+  grid-template-columns: 25rem 1fr;  /* fixed image column, text takes the rest */
   flex: 1;
   overflow: hidden;
   min-height: 0;

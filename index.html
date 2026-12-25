@@ -173,7 +173,10 @@
           <div class="ex-grid" id="ex-grid"></div>
         </div>
 
-        <div class="ex-panel" id="ex-panel-planners" hidden><p class="coming-soon">Coming soon</p></div>
+        <div class="ex-panel" id="ex-panel-planners" hidden>
+          <!-- Plan cards injected by exercises.js -->
+          <div class="ex-grid" id="ex-plans-grid"></div>
+        </div>
         <div class="ex-panel" id="ex-panel-muscles"  hidden><p class="coming-soon">Coming soon</p></div>
         <div class="ex-panel" id="ex-panel-warmup"   hidden><p class="coming-soon">Coming soon</p></div>
 
@@ -259,6 +262,7 @@
 <!-- Supabase JS v2 (UMD build — exposes window.supabase) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="exercises-data.js"></script>
+<script src="plans-data.js"></script>
 <script src="exercises.js"></script>
 <script src="app.js"></script>
 </body>
