@@ -2,8 +2,9 @@
 
 ## FEATURES
 
-- Log your workouts in reps by weights
-- Data stored to local storage
+- Log your workouts
+- Search for different types of exercises
+ 
 
 ## Contribution
 

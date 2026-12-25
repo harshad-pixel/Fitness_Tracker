@@ -143,12 +143,15 @@ function exBuildCard(ex) {
 // =============================================================
 
 // Open the modal and populate it with data from the given exercise object.
+// Layout: landscape two-column — images on the left, all text on the right.
 function exOpenModal(ex) {
   var body = document.getElementById('ex-modal-body');
   body.innerHTML = '';
 
-  // Show all images if present, otherwise a single grey placeholder.
-  // Each image gets lazy loading and an error fallback to the placeholder.
+  // -- Left column: images --
+  var leftCol = document.createElement('div');
+  leftCol.className = 'ex-modal-left';
+
   var imageList = (ex.images && ex.images.length) ? ex.images : [];
 
   if (imageList.length > 0) {
@@ -162,22 +165,26 @@ function exOpenModal(ex) {
       img.addEventListener('error', function () {
         var ph = document.createElement('div');
         ph.className = 'ex-modal-img-placeholder';
-        body.replaceChild(ph, img);
+        leftCol.replaceChild(ph, img);
       });
-      body.appendChild(img);
+      leftCol.appendChild(img);
     });
   } else {
     var imgPh = document.createElement('div');
     imgPh.className = 'ex-modal-img-placeholder';
-    body.appendChild(imgPh);
+    leftCol.appendChild(imgPh);
   }
+
+  // -- Right column: all text data --
+  var rightCol = document.createElement('div');
+  rightCol.className = 'ex-modal-right';
 
   // Name (also the aria-labelledby target)
   var nameEl = document.createElement('h2');
   nameEl.id          = 'ex-modal-name';
   nameEl.className   = 'ex-modal-name';
   nameEl.textContent = ex.name;
-  body.appendChild(nameEl);
+  rightCol.appendChild(nameEl);
 
   // Meta row: type · equipment · difficulty
   var meta = document.createElement('div');
@@ -186,31 +193,34 @@ function exOpenModal(ex) {
     'Type: <span>' + ex.type + '</span>' +
     '&nbsp;&nbsp;Equipment: <span>' + ex.equipment + '</span>' +
     '&nbsp;&nbsp;Difficulty: <span>' + ex.difficulty + '</span>';
-  body.appendChild(meta);
+  rightCol.appendChild(meta);
 
   // Primary muscles
-  exModalSection(body, 'Primary muscles', ex.primaryMuscles.join(', '), 'desc');
+  exModalSection(rightCol, 'Primary muscles', ex.primaryMuscles.join(', '), 'desc');
 
   // Secondary muscles (only if present)
   if (ex.secondaryMuscles && ex.secondaryMuscles.length) {
-    exModalSection(body, 'Secondary muscles', ex.secondaryMuscles.join(', '), 'desc');
+    exModalSection(rightCol, 'Secondary muscles', ex.secondaryMuscles.join(', '), 'desc');
   }
 
   // Description
-  exModalSection(body, 'Description', ex.description, 'desc');
+  exModalSection(rightCol, 'Description', ex.description, 'desc');
 
   // Steps (numbered list)
-  exModalSection(body, 'How to do it', ex.steps, 'ol');
+  exModalSection(rightCol, 'How to do it', ex.steps, 'ol');
 
   // Tips (bullet list)
   if (ex.tips && ex.tips.length) {
-    exModalSection(body, 'Tips', ex.tips, 'ul');
+    exModalSection(rightCol, 'Tips', ex.tips, 'ul');
   }
 
   // Common mistakes (bullet list)
   if (ex.mistakes && ex.mistakes.length) {
-    exModalSection(body, 'Common mistakes', ex.mistakes, 'ul');
+    exModalSection(rightCol, 'Common mistakes', ex.mistakes, 'ul');
   }
+
+  body.appendChild(leftCol);
+  body.appendChild(rightCol);
 
   // Show the modal and lock page scroll
   var modal = document.getElementById('ex-modal');
